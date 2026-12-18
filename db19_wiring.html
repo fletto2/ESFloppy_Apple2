@@ -320,11 +320,7 @@
           <li>Apple's IIc map has no IDC pin for DB-19 pin 9. Alex put <span class="mono">/ENABLE2</span> on IDC pin 5, which is <span class="mono">GND</span> on a standard Disk II cable.</li>
           <li>On Alex's Dual Disk II Adapter, DRIVE 2 header pin 14 rings to TO ESFLOPPY pin 5. The firmware has one GPIO for it, so his DB-19 adapter should use the same pin.</li>
           <li>Conductor 5 goes to <span class="mono">GPIO 14</span> (Side 1, pin 2), never to <span class="mono">GND</span>.</li>
-<!--#DEV-BEGIN-->
-          <li>Not yet rung out on the DB-19 adapter: confirm DB-19 pin 9 to conductor 5 there.</li>
-<!--#DEV-ELSE-->
           <li>Ring out DB-19 pin 9 to conductor 5 on your DB-19 adapter before wiring it.</li>
-<!--#DEV-END-->
         </ul>
       </div>
       <div class="note-box">
