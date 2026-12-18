@@ -1,0 +1,1502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ESFloppy S3</title>
+<style>
+@font-face{font-family:"Chicago12";src:url("/f/c.woff2") format("woff2");font-weight:400;font-style:normal;font-display:fallback}
+@font-face{font-family:"Geneva9";src:url("/f/g.woff2") format("woff2");font-weight:400;font-style:normal;font-display:fallback}
+@font-face{font-family:"Monaco9";src:url("/f/m.woff2") format("woff2");font-weight:400;font-style:normal;font-display:fallback}
+:root{
+--dp:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2' height='2' shape-rendering='crispEdges'%3E%3Crect width='2' height='2' fill='%23fff'/%3E%3Cpath d='M0 0h1v1H0zm1 1h1v1H1z' fill='%23000'/%3E%3C/svg%3E");
+--sp:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges'%3E%3Crect width='4' height='4' fill='%23fff'/%3E%3Cpath d='M0 0h1v1H0zm2 2h1v1H2z' fill='%23000'/%3E%3C/svg%3E");
+--cx:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' shape-rendering='crispEdges'%3E%3Cpath d='M1 1L9 9M9 1L1 9' stroke='%23000' stroke-width='1'/%3E%3C/svg%3E");
+--ar:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='5' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h9v1H8v1H7v1H6v1H5v1H4V4H3V3H2V2H1V1H0z' fill='%23000'/%3E%3C/svg%3E");
+--er:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='9' shape-rendering='crispEdges'%3E%3Crect width='9' height='9' fill='%23000'/%3E%3Cpath d='M4 1h1v4H4zm0 6h1v1H4z' fill='%23fff'/%3E%3C/svg%3E");
+--fs:"Chicago12","Chicago",sans-serif;
+--fu:"Geneva9","Geneva",sans-serif;
+--fm:"Monaco9","Geneva9","Monaco",monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{min-height:100%;background:#fff var(--dp) 0 0/2px 2px}
+body{margin:0;padding:0;min-height:100vh;min-height:100dvh;background:transparent;color:#000;font-family:var(--fu);font-size:16px;font-weight:400;font-style:normal;line-height:13px;font-synthesis:none;-webkit-font-smoothing:none;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeSpeed}
+button,input,select{font-family:inherit;font-size:16px;font-weight:400;font-style:normal;color:inherit}
+svg{shape-rendering:crispEdges}
+.mono,.mb-wifi,.ws-pill,.drv-name,.crumb-bar,.crumb,.file-title,.chosen-name,.s6-input,.fw-info,.fw-status,.s6-logs{font-family:var(--fm);line-height:13px}
+.mb-meta,.mb-mode,.mb-act,.cdev-lbl,.s6-chk-lbl,.files-count,.file-sub,.fs-hint,.empty-row{font-family:var(--fu);line-height:13px}
+.mb-brand,.s6-title,.sec-lbl,.s6-btn,.s6-select,.drv-id,.s6-fieldset legend,.form-grid label,.mount-banner{font-family:var(--fs);line-height:15px}
+.muted-txt,.empty-row,.fs-hint{opacity:.58}
+.s6-menubar,.mb-left,.mb-right,.oled-bar,.sec-head,.mode-bar,.drive-row,.files-top,.file-row,.file-main,.upload-row,.fs-foot,.logs-bar{display:flex;align-items:center}
+.s6-window,.drives-list,.files-list,.crumb-bar,.upload-bar,.s6-fieldset,.s6-logs,.s6-select,.s6-input,.s6-btn{border:1px solid #000;background:#fff;color:#000}
+.crt-top{background:#000;position:sticky;top:0;z-index:30}
+.s6-menubar{background:#fff;border-radius:6px 6px 0 0;border-bottom:1px solid #000;min-height:22px;padding:2px 10px;justify-content:space-between;gap:4px 10px;flex-wrap:wrap}
+.mb-left,.mb-right{gap:7px;flex-wrap:wrap}
+.mb-brand{display:inline-flex;align-items:center;gap:5px}
+.mb-mode,.mb-act{border:1px solid #000;padding:1px 5px;background:#fff}
+.mb-act{display:inline-flex;align-items:center;gap:4px}
+.mb-act.active{background:#000;color:#fff}
+.px-led{display:inline-block;width:8px;height:8px;flex:0 0 auto;border:1px solid #000;background:#fff;font-style:normal}
+.px-led.ok{background:#000}.px-led.act{background:#fff;border-color:#fff}
+.px-led.err{width:9px;height:9px;border:0;background:#000 var(--er) 0 0/9px 9px no-repeat}
+.stage{max-width:568px;margin:14px auto 18px;padding:0 8px}
+.s6-window{box-shadow:2px 2px 0 #000;width:100%;overflow:hidden}
+.s6-window.dragging{box-shadow:4px 4px 0 #000}
+.s6-titlebar{height:20px;border-bottom:1px solid #000;background:#fff;position:relative;display:flex;align-items:center;justify-content:center;padding:0 6px;user-select:none;cursor:grab;touch-action:none}
+.s6-window.dragging .s6-titlebar{cursor:grabbing}
+.s6-titlebar::before{content:"";position:absolute;left:4px;right:4px;top:4px;height:11px;background:repeating-linear-gradient(to bottom,#000 0,#000 1px,#fff 1px,#fff 2px)}
+.s6-close-wrap{position:absolute;left:7px;top:50%;transform:translateY(-50%);z-index:1;background:#fff;padding:0 2px}
+.s6-close{width:11px;height:11px;padding:0;border:1px solid #000;background:#fff;cursor:pointer;display:block}
+.s6-close:active{background:#000}
+.s6-title{position:relative;z-index:1;background:#fff;padding:1px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100% - 46px)}
+.s6-body{display:grid;grid-template-columns:84px minmax(0,1fr);height:404px}
+.cdev-rail{border-right:1px solid #000;background:#fff;display:flex;flex-direction:column;justify-content:space-between}
+.cdev-nav{display:flex;flex-direction:column;padding:4px;gap:3px}
+.cdev-tab{position:relative;display:block;cursor:pointer}
+.cdev-tab input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.cdev-tab-box{display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 2px 4px;border:1px solid transparent;background:#fff;color:#000;--ico-paper:#fff;user-select:none}
+.cdev-tab input:focus-visible+.cdev-tab-box{outline:1px dotted #000;outline-offset:-2px}
+.cdev-tab:hover .cdev-tab-box{border-color:#000}
+.cdev-tab input:checked+.cdev-tab-box{background:#000;color:#fff;border-color:#000;--ico-paper:#000}
+.cdev-ico{width:32px;height:32px;display:block}
+.cdev-lbl{text-align:center}
+.cat-dock{border-top:1px solid #000;padding:5px 4px;display:flex;justify-content:center;background:#fff}
+.cat-frame{border:1px solid #000;padding:1px;background:#fff;line-height:0}
+#hdr-cat{display:block;width:64px;height:32px;image-rendering:pixelated}
+.s6-main{padding:10px;background:#fff;min-width:0;height:100%;overflow-y:auto;display:flex;flex-direction:column}
+.panel{display:none}.panel.active{display:block}
+#tab-files.active,#tab-logs.active{display:flex;flex-direction:column;flex:1 1 0;min-height:0}
+.files-list,.s6-logs,.s6-main{scrollbar-color:#000 #fff;scrollbar-width:thin}
+.files-list::-webkit-scrollbar,.s6-logs::-webkit-scrollbar,.s6-main::-webkit-scrollbar{width:14px;height:14px}
+.files-list::-webkit-scrollbar-track,.s6-logs::-webkit-scrollbar-track,.s6-main::-webkit-scrollbar-track{background:#fff var(--sp) 0 0/4px 4px;border-left:1px solid #000}
+.files-list::-webkit-scrollbar-thumb,.s6-logs::-webkit-scrollbar-thumb,.s6-main::-webkit-scrollbar-thumb{background:#fff;border:1px solid #000;border-right:0}
+.files-list::-webkit-scrollbar-thumb:active,.s6-logs::-webkit-scrollbar-thumb:active,.s6-main::-webkit-scrollbar-thumb:active{background:#000}
+.s6-btn{border-radius:4px;padding:4px 9px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.s6-btn.sm{font-family:var(--fu);line-height:13px;padding:2px 6px;border-radius:3px}
+.s6-btn.def{box-shadow:0 0 0 2px #fff,0 0 0 4px #000;margin:4px}
+.mode-bar .s6-btn.def,.fs-foot .s6-btn.def{padding:2px 8px}
+.s6-btn:active:not(:disabled){background:#000;color:#fff}
+.s6-btn:disabled{border-style:dotted;opacity:.42;cursor:default}
+.s6-btn:focus-visible,.s6-select:focus-visible,.s6-input:focus-visible,.s6-chk:focus-visible,.file-inp-hidden:focus-visible+label{outline:1px dotted #000;outline-offset:2px}
+.s6-chk{appearance:none;-webkit-appearance:none;width:12px;height:12px;border:1px solid #000;background:#fff;margin:0;cursor:pointer;flex:0 0 auto;display:inline-block;vertical-align:middle}
+.s6-chk:checked{background:#fff var(--cx) center/10px 10px no-repeat}
+.s6-chk:disabled{border-style:dotted;opacity:.4;cursor:default}
+.s6-chk-lbl{display:inline-flex;align-items:center;gap:4px;cursor:pointer;user-select:none}
+.s6-chk-lbl.disabled{opacity:.45;cursor:default}
+.s6-select{appearance:none;-webkit-appearance:none;padding:3px 22px 3px 6px;background:#fff var(--ar) right 6px center/9px 5px no-repeat;box-shadow:1px 1px 0 #000;cursor:pointer;min-width:0;max-width:100%}
+.s6-input{padding:3px 6px;height:22px;width:100%}
+.sec-head{justify-content:space-between;gap:8px;margin-bottom:4px}
+.oled-panel{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px}
+.oled-col{width:260px;flex:0 0 260px}
+.oled-bar{justify-content:space-between;gap:6px;margin-bottom:4px;min-height:17px}
+.ws-pill{display:inline-flex;align-items:center;gap:4px;border:1px solid #000;padding:1px 4px;background:#fff}
+.ws-pill.offline{border-style:dashed}
+.oled-bezel{border:2px solid #000;background:#0a0c0e;box-shadow:1px 1px 0 #000;line-height:0}
+#oled{display:block;width:256px;height:128px;image-rendering:pixelated}
+.keypad-col{flex:1;min-width:0;display:flex;flex-direction:column}
+.keypad-col .sec-lbl{margin-bottom:4px;min-height:17px;display:flex;align-items:center}
+.keypad-grid{display:flex;flex-direction:column;gap:4px;height:132px;justify-content:space-between}
+.kp-btn{width:100%;padding:4px 8px}.kp-btn.def{width:calc(100% - 8px)}.kp-hold{padding:4px 6px}
+.mode-bar{border:1px solid #000;background:#fff var(--sp) 0 0/4px 4px;padding:4px 7px;margin-bottom:8px;gap:6px;flex-wrap:wrap}
+.mode-bar label{background:#fff;padding:0 3px}.mode-bar .s6-select{flex:1 1 160px}
+.drive-row{gap:6px;padding:4px 6px;border-bottom:1px solid #000;min-height:28px}
+.drive-row:last-child,.file-row:last-child{border-bottom:0}
+.drive-row.act .drv-id>span:last-child{background:#000;color:#fff}
+.wc{width:64px;flex:0 0 64px;white-space:nowrap}
+.drv-id{display:inline-flex;align-items:center;gap:4px;flex:0 0 auto}
+.drv-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.drv-name.empty{font-family:var(--fu);opacity:.55}
+.drv-ctrl{display:inline-flex;align-items:center;gap:5px;flex:0 0 auto}
+.files-top{justify-content:space-between;gap:6px;margin-bottom:6px;flex-wrap:wrap}
+.crumb-bar{flex-wrap:wrap;gap:2px;flex:1 1 180px;min-width:0;padding:2px 4px;word-break:break-word}
+.crumb{background:none;border:1px solid transparent;padding:1px 3px;cursor:pointer}
+.crumb:hover{border-color:#000}.crumb:active{background:#000;color:#fff}
+.files-tools{display:inline-flex;align-items:center;gap:5px}
+.mount-banner{display:none;align-items:center;justify-content:space-between;gap:8px;border:1px solid #000;background:#000;color:#fff;padding:4px 7px;margin-bottom:6px}
+.mount-banner .s6-btn{border-color:#fff}
+.files-list{flex:1 1 0;min-height:0;overflow-y:auto;margin-bottom:7px}
+.file-row{justify-content:space-between;gap:6px;padding:4px 6px;border-bottom:1px solid #000}
+.file-main{gap:6px;min-width:0;flex:1}.file-ico{width:15px;height:15px;flex:0 0 auto;display:grid;place-items:center}.file-meta{min-width:0;flex:1}
+.file-title{display:flex;align-items:center;gap:4px;flex-wrap:wrap;word-break:break-word}
+.file-title a{color:#000;text-decoration:underline}.file-sub{opacity:.68}
+.picking .file-pick{cursor:pointer;text-decoration:underline}
+.file-row.file-off .file-main{opacity:.45}
+.s6-tag{font-family:var(--fu);line-height:12px;border:1px solid #000;padding:0 3px}
+.s6-tag.inv{background:#000;color:#fff}
+.file-acts{display:inline-flex;align-items:center;gap:3px;flex:0 0 auto}
+.upload-bar{padding:5px 7px}.upload-row{gap:6px;flex-wrap:wrap}
+.file-inp-hidden{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.file-inp-hidden:disabled+label{border-style:dotted;opacity:.42;cursor:default}
+#tab-files{position:relative}
+.drop-overlay{display:none;position:absolute;inset:0;z-index:20;background:rgba(255,255,255,.88);border:2px dashed #000;align-items:center;justify-content:center;pointer-events:none;padding:12px}
+#tab-files.drag-over .drop-overlay{display:flex}
+.drop-box{background:#fff;border:1px solid #000;box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 4px #000,3px 3px 0 #000;padding:10px 16px;text-align:center;max-width:100%}
+.drop-title{font-family:var(--fs);line-height:16px;margin-bottom:3px}
+.drop-sub{word-break:break-word}
+.chosen-name{flex:1 1 120px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.s6-prog{display:none;margin-top:5px;height:10px;border:1px solid #000;background:#fff;padding:1px}
+.s6-prog-bar{height:100%;width:0%;background:#fff var(--dp) 0 0/2px 2px}
+.s6-fieldset{margin:0 0 10px 0;padding:7px 9px 9px}.s6-fieldset:last-child{margin-bottom:0}
+.s6-fieldset legend{padding:0 5px}
+.form-grid{display:grid;grid-template-columns:86px minmax(0,1fr);gap:5px 8px;align-items:center;margin-bottom:6px}
+.fs-note{font-family:var(--fu);line-height:14px;margin-bottom:6px}.fs-foot{justify-content:space-between;gap:8px;flex-wrap:wrap}
+.fw-info{border:1px solid #000;background:#fff var(--sp) 0 0/4px 4px;padding:4px 6px;margin-bottom:7px;word-break:break-word}
+.fw-info-inner{background:#fff;padding:1px 3px;display:inline;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.fw-pick-row{display:flex;align-items:center;gap:6px;margin-bottom:7px;flex-wrap:wrap}.fw-status{margin-top:5px;min-height:14px}
+.logs-bar{justify-content:space-between;gap:6px;margin-bottom:6px;flex-wrap:wrap}.logs-btns{display:inline-flex;align-items:center;gap:4px}
+.s6-logs{flex:1 1 0;min-height:0;margin:0;padding:6px 7px;overflow:auto;line-height:15px;white-space:pre-wrap;word-break:break-word}
+.toast{display:none;position:fixed;right:12px;bottom:12px;z-index:50;max-width:calc(100vw - 24px);background:#fff;color:#000;border:1px solid #000;box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 4px #000,3px 3px 0 #000;padding:8px 12px;font-family:var(--fs);line-height:16px}
+.toast.show{display:block}
+.toast.err{background:#000;color:#fff;border:1px solid #000;box-shadow:inset 0 0 0 2px #000,inset 0 0 0 3px #fff,3px 3px 0 #000}
+.toast.err::before{content:"[!] "}
+
+@media (max-width:540px){
+.s6-menubar{padding:3px 7px;gap:3px 6px}
+.stage{margin:8px auto 14px;padding:0 6px}
+.s6-titlebar{cursor:default;touch-action:auto}
+.s6-body{display:flex;flex-direction:column;height:auto}
+.keypad-col .sec-lbl{display:none}
+.cdev-rail{border-right:0;border-bottom:1px solid #000;flex-direction:row;align-items:stretch}
+.cdev-nav{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:3px}
+.cdev-tab-box{padding:3px 2px;gap:1px}
+.cdev-ico{width:24px;height:24px}
+.cat-dock{border-top:0;border-left:1px solid #000;padding:3px 5px;align-items:center}
+#hdr-cat{width:64px;height:32px}
+.s6-main{padding:8px;height:auto;overflow-y:visible;display:block}
+#tab-files.active,#tab-logs.active{display:block}
+.oled-panel{flex-direction:column;gap:7px}
+.oled-col,#oled,.keypad-col{width:100%}
+.oled-col{flex:none}
+#oled{height:auto;aspect-ratio:2/1}
+.keypad-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));height:auto;gap:5px}
+.kp-btn{min-height:36px}
+.kp-btn.def{width:calc(100% - 8px);margin:4px;min-height:28px}
+.kp-hold{grid-column:1 / -1;min-height:36px}
+.mode-bar .s6-select{min-height:34px}
+.mode-bar .s6-btn.def,.fs-foot .s6-btn.def{margin-left:auto;min-height:30px}
+.drive-row{flex-wrap:wrap;gap:5px 6px;padding:6px}
+.drv-name{flex:1 1 calc(100% - 48px)}
+.drv-ctrl{width:100%;justify-content:flex-end}
+.drv-ctrl .s6-btn,.drv-ctrl .s6-chk-lbl{min-height:36px}
+.drv-ctrl .s6-btn{padding:4px 10px}
+.drv-ctrl .s6-btn:first-of-type{margin-left:auto}
+.files-tools .s6-btn,.upload-row .s6-btn,.logs-btns .s6-btn{min-height:32px}
+.files-list{max-height:320px}
+.file-row{flex-direction:column;align-items:stretch;gap:5px;padding:6px}
+.file-acts{display:flex;gap:4px;width:100%}
+.file-acts .s6-btn{flex:1;min-height:34px}
+.form-grid{grid-template-columns:1fr;gap:3px}
+.s6-input,.form-grid .s6-select{height:30px}
+.s6-logs{height:280px}
+.toast{left:10px;right:10px;bottom:10px}
+}
+</style>
+</head>
+<body>
+
+<div class="crt-top">
+<header class="s6-menubar">
+<div class="mb-left">
+<span class="mb-brand">
+<svg width="13" height="14" viewBox="0 0 13 14" aria-hidden="true"><path d="M2 1h9v11H2zM1 12h11v1H1z" fill="#000"/><path d="M3 2h7v5H3zm4 7h2v1H7z" fill="#fff"/><path d="M4 3h1v1H4zm4 0h1v1H8zM6 4h1v1H6zM5 5h3v1H5z" fill="#000"/></svg>
+<span id="hdr-name">ESFloppy</span>
+</span>
+<span class="mb-meta" id="hdr-fw">v--</span>
+<span class="mb-mode" id="hdr-mode">Mode: --</span>
+</div>
+<div class="mb-right">
+<span class="mb-wifi" id="hdr-wifi">WiFi: --</span>
+<span class="mb-act" id="hdr-act"><i class="px-led idle" id="act-led"></i> <span id="act-txt">--</span></span>
+</div>
+</header>
+</div>
+
+<div class="stage">
+<div class="s6-window" id="win">
+<div class="s6-titlebar">
+<div class="s6-close-wrap"><button type="button" class="s6-close" title="Close" aria-label="Close" onclick="toast('ESFloppy stays open while serving drives')"></button></div>
+<div class="s6-title" id="win-title">ESFloppy Control Panel</div>
+</div>
+
+<div class="s6-body">
+<aside class="cdev-rail">
+<nav class="cdev-nav" aria-label="Control Panels">
+<label class="cdev-tab">
+<input type="radio" name="navtab" value="emul" checked>
+<span class="cdev-tab-box">
+<svg class="cdev-ico" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 3h21l3 3v23H4z" fill="currentColor"/><path d="M9 3h13v9H9zm-2 13h18v12H7zm17 9h2v2h-2z" fill="var(--ico-paper)"/><path d="M17 4h3v6h-3zM9 19h14v1H9zm0 4h14v1H9z" fill="currentColor"/></svg>
+<span class="cdev-lbl">Drives</span>
+</span>
+</label>
+
+<label class="cdev-tab">
+<input type="radio" name="navtab" value="files">
+<span class="cdev-tab-box">
+<svg class="cdev-ico" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 6h9l3 3h14v17H3z" fill="currentColor"/><path d="M4 7h8v2H4zm0 3h24v15H4z" fill="var(--ico-paper)"/><path d="M4 12h24v1H4z" fill="currentColor"/></svg>
+<span class="cdev-lbl">Files</span>
+</span>
+</label>
+
+<label class="cdev-tab">
+<input type="radio" name="navtab" value="settings">
+<span class="cdev-tab-box">
+<svg class="cdev-ico" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 4h26v24H3z" fill="currentColor"/><path d="M4 5h24v22H4z" fill="var(--ico-paper)"/><path d="M6 9h20v2H6zm3-2h5v6H9zM6 16h20v2H6zm12-2h5v6h-5zM6 23h20v2H6zm7-2h5v6h-5z" fill="currentColor"/><path d="M10 8h3v4h-3zm9 7h3v4h-3zm-5 7h3v4h-3z" fill="var(--ico-paper)"/></svg>
+<span class="cdev-lbl">Settings</span>
+</span>
+</label>
+
+<label class="cdev-tab">
+<input type="radio" name="navtab" value="logs">
+<span class="cdev-tab-box">
+<svg class="cdev-ico" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 3h15l5 5v21H6z" fill="currentColor"/><path d="M7 4h13v5h5v19H7zm14 1h1v3h-1zm1 1h2v2h-2z" fill="var(--ico-paper)"/><path d="M9 12h14v1H9zm0 4h14v1H9zm0 4h14v1H9zm0 4h10v1H9z" fill="currentColor"/></svg>
+<span class="cdev-lbl">Logs</span>
+</span>
+</label>
+</nav>
+
+<div class="cat-dock" id="cat-dock" style="display:none" title="ESFloppy Cat">
+<div class="cat-frame"><canvas id="hdr-cat" width="128" height="64"></canvas></div>
+</div>
+</aside>
+
+<main class="s6-main">
+<section class="panel active" id="tab-emul">
+<div class="oled-panel" id="oled-panel" style="display:none">
+<div class="oled-col">
+<div class="oled-bar">
+<span class="sec-lbl">OLED Screen</span>
+<span class="ws-pill offline" id="ws-pill"><i class="px-led err" id="ws-led"></i> <span id="ws-status">WS: connecting...</span></span>
+</div>
+<div class="oled-bezel"><canvas id="oled" width="128" height="64"></canvas></div>
+</div>
+
+<div class="keypad-col">
+<div class="sec-lbl">Hardware Keypad</div>
+<div class="keypad-grid">
+<button type="button" class="s6-btn kp-btn" onclick="sendBtn('p')" title="PREV / Up"><svg width="9" height="5" viewBox="0 0 9 5" aria-hidden="true"><path d="M4 0h1v1h1v1h1v1h1v1h1v1H0V4h1V3h1V2h1V1h1z" fill="currentColor"/></svg> Up</button>
+<button type="button" class="s6-btn def kp-btn" onclick="sendBtn('s')" title="Select / Open / Mount">SEL</button>
+<button type="button" class="s6-btn kp-btn" onclick="sendBtn('n')" title="NEXT / Down"><svg width="9" height="5" viewBox="0 0 9 5" aria-hidden="true"><path d="M0 0h9v1H8v1H7v1H6v1H5v1H4V4H3V3H2V2H1V1H0z" fill="currentColor"/></svg> Down</button>
+<button type="button" class="s6-btn kp-btn kp-hold" onclick="sendBtn('hold-s')" title="Hold SEL: Force Eject or Back">Hold: Eject/Back</button>
+</div>
+</div>
+</div>
+
+<div class="mode-bar">
+<label for="mode-select" class="sec-lbl">Mode:</label>
+<select id="mode-select" class="s6-select">
+<option value="0">Sony Lisa (400K/800K)</option>
+<option value="1">Sony Mac (400K/800K)</option>
+<option value="3">HD20 (DCD)</option>
+<option value="4">SmartPort HD</option>
+<option value="5">SmartPort Floppy</option>
+<option value="6">Single Disk II</option>
+<option value="7">Dual Disk II</option>
+<option value="8">Internal Disk ///</option>
+<option value="9">External Disk ///</option>
+<option value="10">Apple IIc Unified</option>
+<option value="11">Apple IIgs Unified</option>
+</select>
+<button type="button" class="s6-btn def" onclick="saveMode()" title="Saves to NVS and reboots">Apply &amp; Reboot</button>
+</div>
+
+<div class="drives-sec">
+<div class="sec-head">
+<span class="sec-lbl">Emulated Drives</span>
+<span><button type="button" class="s6-btn sm" id="arm-menu-btn" style="display:none" onclick="armBootMenu()">Return to Boot Menu</button> <button type="button" class="s6-btn sm" onclick="loadStatus(true)">Refresh</button></span>
+</div>
+<div class="drives-list" id="drives-grid"></div>
+</div>
+</section>
+
+<section class="panel" id="tab-files">
+<div class="files-top">
+<div class="crumb-bar" id="crumb-bar"></div>
+<div class="files-tools">
+<span class="files-count" id="files-count"></span>
+<button type="button" class="s6-btn sm" id="up-dir-btn" onclick="goUpDir()">Up</button>
+<button type="button" class="s6-btn sm" onclick="loadFiles(curDir,true)">Refresh</button>
+</div>
+</div>
+
+<div class="mount-banner" id="mount-banner">
+<span id="mount-banner-text"></span>
+<button type="button" class="s6-btn sm" onclick="cancelPick()">Cancel</button>
+</div>
+
+<div class="files-list" id="files-list"></div>
+
+<div class="upload-bar">
+<div class="upload-row">
+<input type="file" id="upload-file" class="file-inp-hidden" multiple onchange="showChosen('upload-file','up-name')">
+<label for="upload-file" class="s6-btn sm">Choose Files</label>
+<span class="chosen-name mono muted-txt" id="up-name">Drop files here or choose...</span>
+<button type="button" class="s6-btn sm" id="up-btn" onclick="uploadFile()">Upload</button>
+<button type="button" class="s6-btn sm" id="mkdir-btn" onclick="makeFolder()">New Folder</button>
+</div>
+<div class="s6-prog" id="up-prog"><div class="s6-prog-bar" id="up-bar"></div></div>
+</div>
+<div class="drop-overlay" id="drop-overlay" aria-hidden="true"><div class="drop-box"><div class="drop-title">Drop files to upload</div><div class="drop-sub mono" id="drop-dest">Into /</div></div></div>
+</section>
+
+<section class="panel" id="tab-settings">
+<fieldset class="s6-fieldset">
+<legend>Board &amp; Boot Settings (/ESFloppy.cfg)</legend>
+<div class="form-grid">
+<label for="cfg-boardname">Board Name</label>
+<input type="text" id="cfg-boardname" class="s6-input mono" maxlength="24" placeholder="esfloppy">
+<label for="cfg-autoboot">Auto-Boot</label>
+<select id="cfg-autoboot" class="s6-select">
+<option value="0">Off (0 s)</option>
+<option value="3">3 s</option>
+<option value="5">5 s</option>
+<option value="10">10 s</option>
+</select>
+<label for="cfg-pin9">DB-19 Pin 9</label>
+<select id="cfg-pin9" class="s6-select">
+<option value="1">Drive 2 enable</option>
+<option value="0">Ignored</option>
+</select>
+<label for="cfg-menu">Boot Menu</label>
+<select id="cfg-menu" class="s6-select">
+<option value="1">On</option>
+<option value="0">Off (boot mounted disks)</option>
+</select>
+<label for="cfg-upper">Boot Menu Text</label>
+<select id="cfg-upper" class="s6-select">
+<option value="0">Mixed case (IIc, IIe, IIgs)</option>
+<option value="1">Uppercase only (II, II Plus)</option>
+</select>
+</div>
+<div class="fs-note">Board name (a-z, 0-9, hyphen) applies on next reboot as <span class="mono">&lt;name&gt;.local</span>. Auto-boot applies right away. Pin 9 (IIc and IIgs Unified modes) applies right away: Ignored means pin 9 never selects drive 2. Boot Menu (IIc and IIgs Unified modes) applies right away, then reset the computer. Off: the board serves the disks mounted here and the computer boots its own first drive. On: the menu comes back. Boot Menu Text applies at the menu's next screen update: use Uppercase only on a II or II Plus, which has no lower case.</div>
+<div class="fs-foot">
+<button type="button" class="s6-btn sm" onclick="rebootBoard()">Reboot</button>
+<button type="button" class="s6-btn def" onclick="saveBoardSettings()">Save Settings</button>
+</div>
+</fieldset>
+
+<fieldset class="s6-fieldset">
+<legend>WiFi Configuration (/esfloppy_wifi.txt)</legend>
+<div class="form-grid">
+<label for="wifi-ssid">SSID</label>
+<input type="text" id="wifi-ssid" class="s6-input mono" placeholder="SSID">
+<label for="wifi-pass">Password</label>
+<input type="password" id="wifi-pass" class="s6-input mono" placeholder="Password">
+</div>
+<div class="fs-note">On failed join, reason is saved to <span class="mono">/esfloppy_wifi_log.txt</span> on SD card.</div>
+<div class="fs-foot">
+<span class="fs-hint">Station mode only (reboot required)</span>
+<button type="button" class="s6-btn def" onclick="saveWifi()">Save WiFi &amp; Reboot</button>
+</div>
+</fieldset>
+
+<fieldset class="s6-fieldset">
+<legend>Firmware OTA (esfloppy_fw.bin)</legend>
+<div class="fw-info mono" id="fw-info"><span class="fw-info-inner" id="fw-info-txt">Slot: --</span></div>
+<div class="fw-pick-row">
+<input type="file" id="fw-file" class="file-inp-hidden" accept=".bin" onchange="showChosen('fw-file','fw-name')">
+<label for="fw-file" class="s6-btn sm">Choose .bin</label>
+<span class="chosen-name mono muted-txt" id="fw-name">No .bin selected...</span>
+</div>
+<div class="fs-foot">
+<label class="s6-chk-lbl"><input type="checkbox" class="s6-chk" id="fw-force"> Force (ignore version)</label>
+<button type="button" class="s6-btn def" id="fw-btn" onclick="uploadFirmware()">Upload &amp; Reboot</button>
+</div>
+<div class="s6-prog" id="fw-prog"><div class="s6-prog-bar" id="fw-bar"></div></div>
+<div class="fw-status mono" id="fw-status"></div>
+</fieldset>
+</section>
+
+<section class="panel" id="tab-logs">
+<div class="logs-bar">
+<label class="s6-chk-lbl"><input type="checkbox" class="s6-chk" id="logs-auto" checked> Auto</label>
+<div class="logs-btns">
+<button type="button" class="s6-btn sm" onclick="loadLogs(true)">Refresh</button>
+<button type="button" class="s6-btn sm" onclick="copyLogs()">Copy</button>
+<button type="button" class="s6-btn sm" onclick="clearLogs()">Clear</button>
+</div>
+</div>
+<pre class="s6-logs" id="logs-pre">(loading...)</pre>
+</section>
+</main>
+</div>
+</div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const MODES=["Sony Lisa","Sony Mac","Twiggy","HD20 DCD","SmartPort HD","SmartPort FD","Single Disk II","Dual Disk II","Internal Disk ///","External Disk ///","Apple IIc Unified","Apple IIgs Unified"];
+const WIN_SUFFIX={emul:"Control Panel",files:"Files",settings:"Settings",logs:"Logs"};
+const DISK_ICO='<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 1h8l2 2v10H2z" fill="#000"/><path d="M4 1h5v4H4zm0 6h6v5H4z" fill="#fff"/><path d="M7 2h1v2H7z" fill="#000"/></svg>';
+const EMPTY_ICO='<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 1h8l2 2v10H2zM4 1h5v3H4z" fill="none" stroke="#000"/></svg>';
+const HD_ICO='<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 4h12v6H1z" fill="#000"/><path d="M10 6h2v2h-2z" fill="#fff"/></svg>';
+const HD_EMPTY_ICO='<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1.5 4.5h11v5h-11z" fill="none" stroke="#000"/></svg>';
+const DIR_ICO='<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 2h5l1 2h6v8H1z" fill="#000"/><path d="M2 3h3v1H2zm0 2h10v6H2z" fill="#fff"/></svg>';
+
+let curDir="/", mountTargetDrive=null, ws=null, wsTimer=null, oledUiEnabled=null, modeDirty=false, boardNameDirty=false, autoBootDirty=false, pin9Dirty=false, menuDirty=false, upperDirty=false, pin9Loaded=false, menuLoaded=false, upperLoaded=false, curBoardName="esfloppy", curTab="emul", lastDrives=[], lastDrivesSig="", lastFileList=[], filesReq=0, statusFailed=false, awaitingReboot=false, rebootStartUptime=-1, lastUptime=-1, uploadBusy=false, fwRebootWait=false, lastOtaNextSize=0, toastTimer=null, curMode=-1, lastSdPresent=true;
+// MFM images (720K and 1.44MB, raw or DC42 with its 84-byte header) cannot be emulated in Sony mode
+const MFM_SIZES=[737280,1474560,737280+84,1474560+84];
+function mfmInSony(f){return (curMode===0||curMode===1) && !f.isDir && MFM_SIZES.includes(f.size);}
+$("mode-select").addEventListener("change",()=>{modeDirty=true;});
+if($("cfg-boardname")) $("cfg-boardname").addEventListener("input",()=>{boardNameDirty=true;});
+if($("cfg-autoboot")) $("cfg-autoboot").addEventListener("change",()=>{autoBootDirty=true;});
+if($("cfg-pin9")) $("cfg-pin9").addEventListener("change",()=>{pin9Dirty=true;});
+if($("cfg-menu")) $("cfg-menu").addEventListener("change",()=>{menuDirty=true;});
+if($("cfg-upper")) $("cfg-upper").addEventListener("change",()=>{upperDirty=true;});
+
+function updateTitles(){
+  document.title=curBoardName+" (ESFloppy)";
+  const hn=$("hdr-name");
+  if(hn) hn.textContent=curBoardName;
+  $("win-title").textContent=(curTab==="emul")?(curBoardName+" Control Panel"):(curBoardName+": "+(WIN_SUFFIX[curTab]||"Control Panel"));
+}
+
+function driveLabel(fwIdx){
+  const idx=lastDrives.findIndex(d=>d.index===fwIdx);
+  if(idx>=0 && lastDrives[idx].label) return lastDrives[idx].label;
+  return "Drive "+(idx>=0?idx+1:fwIdx+1);
+}
+
+function toast(msg,err){
+  const el=$("toast");
+  el.textContent=msg;
+  el.className="toast show"+(err?" err":"");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>el.classList.remove("show"),3000);
+}
+
+function setWsUi(online,label){
+  const pill=$("ws-pill"), led=$("ws-led"), st=$("ws-status");
+  if(pill) pill.classList.toggle("offline",!online);
+  if(led) led.className="px-led "+(online?"ok":"err");
+  if(st) st.textContent=label;
+}
+
+function switchTab(id){
+  document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+  const p=$("tab-"+id);
+  if(p) p.classList.add("active");
+  curTab=id;
+  updateTitles();
+  if(id==="logs") loadLogs();
+}
+document.querySelectorAll('input[name="navtab"]').forEach(r=>r.addEventListener("change",()=>switchTab(r.value)));
+
+// Every POST carries X-ESFloppy: 1 (the board refuses state changes without it: CSRF guard)
+const CSRF_HDR={"X-ESFloppy":"1"};
+async function api(url,opts){
+  opts=Object.assign({},opts||{});
+  if((opts.method||"GET").toUpperCase()!=="GET") opts.headers=Object.assign({},opts.headers||{},CSRF_HDR);
+  const r=await fetch(url,opts);
+  const txt=await r.text();
+  let d=null; try{d=JSON.parse(txt);}catch(e){}
+  if(!r.ok) throw new Error((d&&d.error)||txt||r.statusText);
+  return d||{ok:true};
+}
+
+function goTab(id){
+  const r=document.querySelector('input[name="navtab"][value="'+id+'"]');
+  if(r) r.checked=true;
+  switchTab(id);
+}
+
+function updateMountBanner(){
+  const b=$("mount-banner"), fl=$("files-list");
+  if(fl) fl.classList.toggle("picking",mountTargetDrive!==null);
+  if(!b) return;
+  if(mountTargetDrive===null){
+    b.style.display="none";
+  }else{
+    b.style.display="flex";
+    $("mount-banner-text").textContent="Pick a file for "+driveLabel(mountTargetDrive)+": click its name or its Mount button.";
+  }
+  if(fl) fl.querySelectorAll(".file-pick").forEach(e=>{e.tabIndex=(mountTargetDrive!==null)?0:-1;});
+}
+
+function cancelPick(){
+  mountTargetDrive=null;
+  updateMountBanner();
+}
+
+async function loadStatus(manual){
+  try{
+    const s=await api("/api/status");
+    const uptimeNow=(typeof s.uptime==="number")?s.uptime:-1;
+    if(awaitingReboot){
+      const restarted=statusFailed || (rebootStartUptime>=0 && uptimeNow>=0 && uptimeNow<rebootStartUptime);
+      if(!restarted){
+        if(uptimeNow>=0) rebootStartUptime=uptimeNow;
+        return;
+      }
+    }
+    const rebooted=awaitingReboot || statusFailed || (uptimeNow>=0 && lastUptime>=0 && uptimeNow<lastUptime);
+    if(uptimeNow>=0) lastUptime=uptimeNow;
+    statusFailed=false;
+    awaitingReboot=false;
+    rebootStartUptime=-1;
+    $("hdr-fw").textContent="v"+s.fw;
+    $("hdr-mode").textContent=MODES[s.mode]||("Mode "+s.mode);
+    if(s.boardName) curBoardName=s.boardName;
+    updateTitles();
+    const bn=$("cfg-boardname");
+    if(bn && !boardNameDirty && document.activeElement!==bn) bn.value=curBoardName;
+    const ab=$("cfg-autoboot");
+    if(ab && !autoBootDirty && document.activeElement!==ab && typeof s.autoBootTimeoutSec==="number"){
+      ab.value=String(s.autoBootTimeoutSec);
+    }
+    const p9=$("cfg-pin9");
+    if(p9 && !pin9Dirty && document.activeElement!==p9 && typeof s.pin9d2==="boolean"){
+      p9.value=s.pin9d2?"1":"0";
+      pin9Loaded=true;
+    }
+    const mn=$("cfg-menu");
+    if(mn && !menuDirty && document.activeElement!==mn && typeof s.bootMenu==="boolean"){
+      mn.value=s.bootMenu?"1":"0";
+      menuLoaded=true;
+    }
+    const up=$("cfg-upper");
+    if(up && !upperDirty && document.activeElement!==up && typeof s.menuUpper==="boolean"){
+      up.value=s.menuUpper?"1":"0";
+      upperLoaded=true;
+    }
+    const hasOled=(s.oledUi!==false);
+    if(oledUiEnabled!==hasOled){
+      oledUiEnabled=hasOled;
+      const op=$("oled-panel"), cd=$("cat-dock");
+      if(op) op.style.display=hasOled?"":"none";
+      if(cd) cd.style.display=hasOled?"":"none";
+      if(hasOled){
+        loadCat();
+        connectWs();
+      }else{
+        if(wsTimer){clearTimeout(wsTimer); wsTimer=null;}
+        if(ws){ws.onclose=null; ws.onerror=null; try{ws.close();}catch(e){} ws=null;}
+      }
+    }
+    if(s.mode!==curMode){curMode=s.mode; if(lastFileList.length) loadFiles(curDir);}
+    lastOtaNextSize=s.otaNextSize||0;
+    const fit=$("fw-info-txt");
+    if(fit){
+      const slot=s.otaSlot||"--";
+      const maxKb=s.otaNextSize?Math.floor(s.otaNextSize/1024)+" KB":"--";
+      fit.textContent="Slot: "+slot+" | Max app: "+maxKb+(s.otaStatus?(" | Last OTA: "+s.otaStatus):"");
+    }
+    const ms=$("mode-select");
+    Array.from(ms.options).forEach(o=>{
+      const v=Number(o.value);
+      const hide=(!!s.apple2Only && v<4) || (v===11 && s.hasSony===false);
+      o.hidden=hide;o.disabled=hide;
+    });
+    if(!modeDirty && document.activeElement!==ms) ms.value=String(s.mode);
+    const armBtn=$("arm-menu-btn");
+    if(armBtn){
+      armBtn.style.display=(s.mode===10||s.mode===11)?"inline-block":"none";
+      armBtn.disabled=!!s.menuActive;
+      armBtn.textContent=s.menuActive?"Boot Menu Active":"Return to Boot Menu";
+    }
+    $("hdr-wifi").textContent=s.wifiMode+": "+s.ip;
+    $("hdr-act").classList.toggle("active",!s.drivesIdle);
+    $("act-led").className="px-led "+(s.drivesIdle?"idle":"act");
+    $("act-txt").textContent=(s.sdPresent===false)?"NO SD CARD":(s.drivesIdle?"IDLE":"ACTIVE");
+    if(s.sdPresent===false && lastSdPresent) toast("SD card removed, all drives ejected");
+    if(s.sdPresent===true && !lastSdPresent) toast("SD card found");
+    lastSdPresent=(s.sdPresent!==false);
+
+    lastDrives=s.drives||[];
+    if(mountTargetDrive!==null && !lastDrives.some(d=>d.index===mountTargetDrive)){
+      mountTargetDrive=null;
+      updateMountBanner();
+    }
+
+    const sig=JSON.stringify(lastDrives);
+    if(sig!==lastDrivesSig || manual){
+      // A host eject or insert changes the drives, so the "mounted" tags in the file list must follow
+      if(lastDrivesSig!=="" && sig!==lastDrivesSig && !rebooted) loadFiles(curDir);
+      lastDrivesSig=sig;
+      const g=$("drives-grid");
+      g.innerHTML="";
+      lastDrives.forEach((d,idx)=>{
+        const row=document.createElement("div");
+        row.className="drive-row";
+        row.dataset.idx=String(d.index);
+        const base=d.inserted?d.filename:"(Empty)";
+        const title=d.inserted?d.filename:"Empty";
+        const disWp=(!d.inserted||d.imageReadOnly)?"disabled":"";
+        const wpTitle=d.imageReadOnly?"Write protect (image locked)":"Write protect";
+        const hd=/^SP\d/.test(d.label||"");
+        const ico=d.inserted?(hd?HD_ICO:DISK_ICO):(hd?HD_EMPTY_ICO:EMPTY_ICO);
+        row.innerHTML=`<span class="drv-id">${ico}<span>${escapeHtml(d.label||String(idx+1))}</span></span>`+
+          `<span class="drv-name mono ${d.inserted?'':'empty'}" title="${escapeHtml(title)}">${escapeHtml(base)}</span>`+
+          `<span class="drv-ctrl">`+
+            `<label class="s6-chk-lbl wc ${disWp}" title="${wpTitle}"><input type="checkbox" class="s6-chk" ${d.writeProtect?'checked':''} ${disWp}><span>WP${d.imageReadOnly?' (RO)':''}</span></label>`+
+            `<button type="button" class="s6-btn sm">Insert...</button>`+
+            `<button type="button" class="s6-btn sm" ${d.inserted?'':'disabled'}>Eject</button>`+
+          `</span>`;
+        const chk=row.querySelector(".wc .s6-chk");
+        const btns=row.querySelectorAll(".s6-btn");
+        if(chk) chk.onchange=()=>setWriteProtect(d.index,chk.checked);
+        btns[0].onclick=()=>pickForDrive(d.index);
+        btns[1].onclick=()=>ejectDrive(d.index);
+        g.appendChild(row);
+      });
+    }
+    // Mark the drives the host used in the last few seconds
+    const act=Array.isArray(s.activeDrives)?s.activeDrives:[];
+    document.querySelectorAll("#drives-grid .drive-row").forEach(r=>{
+      r.classList.toggle("act",act.includes(Number(r.dataset.idx)));
+    });
+
+    if(rebooted){
+      if(fwRebootWait){
+        fwRebootWait=false;
+        const fb=$("fw-btn"), fs=$("fw-status");
+        if(fb) fb.disabled=false;
+        if(fs) fs.textContent="Update complete: v"+s.fw+" ("+(s.otaSlot||"--")+")"+(s.otaStatus?(" - "+s.otaStatus):"");
+        toast("Firmware update complete: v"+s.fw+" ("+(s.otaSlot||"--")+")");
+      }
+      if(oledUiEnabled) forceReconnectWs();
+      loadFiles(curDir);
+      loadWifi();
+    }else{
+      if(manual) toast("Drives refreshed");
+      if(oledUiEnabled && (!ws || ws.readyState===3)) connectWs();
+    }
+  }catch(e){
+    const wasFailed=statusFailed;
+    statusFailed=true;
+    if(manual || (!wasFailed && !awaitingReboot && !fwRebootWait)) toast(e.message,true);
+  }
+}
+
+function pickForDrive(idx){
+  mountTargetDrive=idx;
+  goTab("files");
+  updateMountBanner();
+  toast("Select an image for "+driveLabel(idx));
+}
+
+let mountBusy=false;
+async function mountFile(path){
+  // One mount at a time: a double click or a held Enter must not start two swaps
+  if(mountBusy) return;
+  mountBusy=true;
+  try{ await mountFileOnce(path); }finally{ mountBusy=false; }
+}
+
+async function mountFileOnce(path){
+  const picked=mountTargetDrive!==null;
+  const drv=picked?mountTargetDrive:((lastDrives.find(d=>!d.inserted)||lastDrives[0]||{index:0}).index);
+  const mnt=p=>api("/api/mount?drive="+drv+"&path="+encodeURIComponent(p),{method:"POST"});
+  const cur=lastDrives.find(d=>d.index===drv);
+  try{
+    try{
+      await mnt(path);
+    }catch(e){
+      // A picked drive that holds a disk swaps in one step. Chain rules stay with the board's eject and mount checks.
+      if(!picked || !/Eject current disk first/.test(e.message)) throw e;
+      // Swap only when the page knows the old disk, so it can be put back
+      if(!cur || !cur.inserted || !cur.path) throw new Error(e.message+" (drive state not loaded yet, try again)");
+      await api("/api/eject?drive="+drv,{method:"POST"});
+      try{
+        await mnt(path);
+      }catch(e2){
+        // Put the old disk back, with its WP, and say so if that fails.
+        if(!cur || !cur.path) throw e2;
+        const oldName=cur.filename||cur.path;
+        try{await mnt(cur.path);}
+        catch(e3){throw new Error(e2.message+". The old disk "+oldName+" could not be put back, "+driveLabel(drv)+" is empty");}
+        if(cur.writeProtect && !cur.imageReadOnly){
+          try{await api("/api/wp?drive="+drv+"&on=1",{method:"POST"});}
+          catch(e4){throw new Error(e2.message+". The old disk "+oldName+" is back, but its write protect could not be set again");}
+        }
+        throw e2;
+      }
+    }
+    toast("Mounted in "+driveLabel(drv));
+    mountTargetDrive=null;
+    updateMountBanner();
+    loadStatus();
+    loadFiles(curDir);
+    goTab("emul"); // back to the Drives tab after a good mount
+  }catch(e){toast(e.message,true); loadStatus();}
+}
+
+async function ejectDrive(idx){
+  try{
+    await api("/api/eject?drive="+idx,{method:"POST"});
+    toast("Ejected "+driveLabel(idx));
+    loadStatus();
+    loadFiles(curDir);
+  }catch(e){toast(e.message,true);}
+}
+
+function setWriteProtect(idx,on){
+  return setFlag("wp",idx,on,on?" write-protected":" writable");
+}
+
+async function setFlag(ep,idx,on,msg){
+  try{
+    await api("/api/"+ep+"?drive="+idx+"&on="+(on?1:0),{method:"POST"});
+    toast(driveLabel(idx)+msg);
+    loadStatus();
+  }catch(e){
+    toast(e.message,true);
+    lastDrivesSig=""; // Nothing changed on the board, so draw the checkbox as it was
+    loadStatus();
+  }
+}
+
+async function armBootMenu(){
+  try{
+    await api("/api/menu/arm",{method:"POST"});
+    toast("Boot Menu armed (Ctrl-Reset or PR#6)");
+    loadStatus(true);
+    loadFiles(curDir);
+  }catch(e){toast(e.message,true);}
+}
+
+function renderCrumbs(){
+  const bar=$("crumb-bar");
+  bar.innerHTML="";
+  const mk=(txt,dir)=>{
+    const b=document.createElement("button");
+    b.type="button"; b.className="crumb"; b.textContent=txt;
+    b.onclick=()=>loadFiles(dir);
+    bar.appendChild(b);
+  };
+  mk("SD:/","/");
+  let acc="";
+  curDir.split("/").filter(Boolean).forEach((p,i)=>{
+    acc+="/"+p;
+    if(i>0){
+      const s=document.createElement("span");
+      s.textContent="/";
+      bar.appendChild(s);
+    }
+    mk(p,acc);
+  });
+  const ub=$("up-dir-btn");
+  if(ub) ub.disabled=(curDir==="/");
+}
+
+function fmtSize(sz){
+  return sz>=1048576?(sz/1048576).toFixed(2)+" MB":(sz/1024).toFixed(1)+" KB";
+}
+
+async function loadFiles(dir,manual){
+  const req=++filesReq;
+  curDir=dir||"/";
+  renderCrumbs();
+  updateMountBanner();
+  try{
+    const res=await api("/api/files?dir="+encodeURIComponent(curDir));
+    if(req!==filesReq) return; // A newer list is on the way, maybe for another folder
+    const list=Array.isArray(res)?res:(res.files||[]);
+    lastFileList=list;
+    if(res && res.truncated) toast("Listing truncated at "+list.length+" entries");
+    else if(manual) toast("Directory refreshed");
+    list.sort((a,b)=>(b.isDir-a.isDir)||a.name.localeCompare(b.name));
+    $("files-count").textContent=list.length+(list.length===1?" item":" items");
+    const box=$("files-list");
+    box.innerHTML="";
+    if(!list.length){
+      const emptyRow=document.createElement("div");
+      emptyRow.className="file-row";
+      emptyRow.innerHTML='<span class="empty-row">(Empty folder)</span>';
+      box.appendChild(emptyRow);
+      return;
+    }
+    list.forEach(f=>{
+      const full=(curDir==="/"?"":curDir)+"/"+f.name;
+      const row=document.createElement("div");
+      const off=mfmInSony(f);
+      row.className="file-row"+(off?" file-off":"");
+      const sub=f.isDir?"Folder":(fmtSize(f.size)+(off?" - MFM, not supported in Sony mode":""));
+      row.innerHTML=`<div class="file-main"><div class="file-ico">${f.isDir?DIR_ICO:DISK_ICO}</div><div class="file-meta"><div class="file-title mono">${f.isDir?`<a href="#">${escapeHtml(f.name)}/</a>`:`<span class="${off?'':'file-pick'}">${escapeHtml(f.name)}</span>`}${f.mounted?'<span class="s6-tag inv">mounted</span>':''}</div><div class="file-sub">${sub}</div></div></div>`+
+        `<div class="file-acts">${f.isDir?'':`<button type="button" class="s6-btn sm" ${off?'disabled title="MFM disks are not supported in Sony mode"':''}>Mount</button><button type="button" class="s6-btn sm">Get</button>`}<button type="button" class="s6-btn sm">Ren</button><button type="button" class="s6-btn sm" ${f.mounted?'disabled':''}>Del</button></div>`;
+      const acts=row.querySelectorAll(".file-acts button");
+      if(f.isDir){
+        row.querySelector("a").onclick=e=>{e.preventDefault(); loadFiles(full);};
+        acts[0].onclick=()=>renameFile(full);
+        acts[1].onclick=()=>deleteFile(full);
+      }else{
+        acts[0].onclick=()=>mountFile(full);
+        const nm=row.querySelector(".file-pick");
+        if(nm){
+          // The name mounts while a drive is picked, by click or by Enter or Space
+          nm.setAttribute("role","button");
+          nm.tabIndex=(mountTargetDrive!==null)?0:-1;
+          nm.onclick=()=>{if(mountTargetDrive!==null) mountFile(full);};
+          nm.onkeydown=e=>{if((e.key==="Enter"||e.key===" ")&&!e.repeat&&mountTargetDrive!==null){e.preventDefault(); mountFile(full);}};
+        }
+        acts[1].onclick=()=>downloadFile(full,!!f.mounted);
+        acts[2].onclick=()=>renameFile(full);
+        acts[3].onclick=()=>deleteFile(full);
+      }
+      box.appendChild(row);
+    });
+  }catch(e){toast(e.message,true);}
+}
+
+function goUpDir(){
+  if(curDir==="/") return;
+  const p=curDir.split("/").filter(Boolean);
+  p.pop();
+  loadFiles("/"+p.join("/"));
+}
+
+async function deleteFile(path){
+  if(!confirm("Delete "+path+"?")) return;
+  try{
+    await api("/api/delete?path="+encodeURIComponent(path),{method:"POST"});
+    toast("Deleted");
+    loadFiles(curDir);
+  }catch(e){toast(e.message,true);}
+}
+
+async function makeFolder(){
+  const name=prompt("New folder name in "+curDir+":","");
+  if(!name) return;
+  const path=(curDir==="/"?"":curDir)+"/"+name;
+  try{
+    await api("/api/mkdir?path="+encodeURIComponent(path),{method:"POST"});
+    toast("Folder made");
+    loadFiles(curDir);
+  }catch(e){toast(e.message,true);}
+}
+
+async function renameFile(path){
+  const next=prompt("New full path:",path);
+  if(!next||next===path) return;
+  try{
+    await api("/api/rename?from="+encodeURIComponent(path)+"&to="+encodeURIComponent(next),{method:"POST"});
+    toast("Renamed");
+    loadFiles(curDir);
+  }catch(e){toast(e.message,true);}
+}
+
+function showChosen(inpId,lblId){
+  const inp=$(inpId), lbl=$(lblId);
+  if(inp && lbl){
+    if(!inp.files.length) lbl.textContent=(inpId==="fw-file"?"No .bin selected...":"Drop files here or choose...");
+    else if(inp.files.length===1) lbl.textContent=inp.files[0].name;
+    else lbl.textContent=inp.files.length+" files selected";
+  }
+}
+
+function uploadWithProgress(url,file,progId,barId,onDone,onFail){
+  const prog=$(progId), bar=$(barId);
+  prog.style.display="block"; bar.style.width="0%";
+  uploadBusy=true;
+  const xhr=new XMLHttpRequest();
+  xhr.open("POST",url,true);
+  xhr.setRequestHeader("X-ESFloppy","1");
+  xhr.upload.onprogress=e=>{if(e.lengthComputable) bar.style.width=Math.round(e.loaded*100/e.total)+"%";};
+  xhr.onload=()=>{
+    uploadBusy=false; prog.style.display="none";
+    let d=null; try{d=JSON.parse(xhr.responseText);}catch(e){}
+    if(xhr.status>=200&&xhr.status<300){onDone(d||{ok:true});}
+    else{
+      const msg=(d&&d.error)||xhr.responseText||"Upload failed";
+      if(!(onFail && onFail(msg,xhr.status))) toast(msg,true);
+    }
+  };
+  xhr.onerror=()=>{
+    uploadBusy=false; prog.style.display="none";
+    if(!(onFail && onFail("Network error",0))) toast("Network error",true);
+  };
+  xhr.send(file);
+}
+
+function uploadOneFile(url,file,onProgress){
+  return new Promise(resolve=>{
+    const xhr=new XMLHttpRequest();
+    xhr.open("POST",url,true);
+    xhr.setRequestHeader("X-ESFloppy","1");
+    xhr.upload.onprogress=e=>{if(onProgress && e.lengthComputable) onProgress(e.loaded,e.total);};
+    xhr.onload=()=>{
+      let d=null; try{d=JSON.parse(xhr.responseText);}catch(e){}
+      if(xhr.status>=200&&xhr.status<300) resolve({ok:true,data:d||{ok:true},status:xhr.status,error:null});
+      else resolve({ok:false,data:d,status:xhr.status,error:(d&&d.error)||xhr.responseText||"Upload failed"});
+    };
+    xhr.onerror=()=>resolve({ok:false,data:null,status:0,error:"Network error"});
+    xhr.send(file);
+  });
+}
+
+async function uploadFiles(fileList,skippedDirs){
+  if(uploadBusy) return toast("Upload already in progress",true);
+  const dirSkips=skippedDirs||0;
+  const files=Array.from(fileList||[]);
+  if(!files.length){
+    if(dirSkips>0) toast("Folder upload is not supported (drop files only)",true);
+    return;
+  }
+  // Refuse here what the board or a FAT32 card refuses, before anything is sent
+  const badName=files.find(f=>/[^\x20-\x7e]|["*:<>?|\\]/.test(f.name));
+  if(badName) return toast(badName.name+': file name must be plain ASCII without " * : < > ? | \\',true);
+  const tooBig=files.find(f=>f.size>4294967295);
+  if(tooBig) return toast(tooBig.name+" is too large for a FAT32 card",true);
+  const targetDir=curDir;
+  const conflictSet=new Set();
+  const conflicts=[];
+  files.forEach(f=>{
+    if(lastFileList.some(x=>!x.isDir && x.name.toLowerCase()===f.name.toLowerCase())){
+      conflictSet.add(f);
+      conflicts.push(f);
+    }
+  });
+  let allowOverwriteExisting=false, skipped=0, queue=files;
+  if(conflicts.length>0){
+    if(files.length===1){
+      if(!confirm("Overwrite "+conflicts[0].name+"?")) return;
+      allowOverwriteExisting=true;
+    }else{
+      const preview=conflicts.slice(0,3).map(f=>f.name).join(", ")+(conflicts.length>3?" and "+(conflicts.length-3)+" more":"");
+      if(confirm(conflicts.length+(conflicts.length===1?" file already exists (":" files already exist (")+preview+"). OK overwrites existing files, Cancel skips them.")){
+        allowOverwriteExisting=true;
+      }else{
+        skipped=conflicts.length;
+        queue=files.filter(f=>!conflictSet.has(f));
+      }
+    }
+  }
+  if(!queue.length){
+    let msg="Skipped "+skipped+" existing";
+    if(dirSkips>0) msg+=", "+dirSkips+(dirSkips===1?" folder":" folders")+" ignored";
+    toast(msg);
+    return;
+  }
+
+  const inp=$("upload-file"), btn=$("up-btn"), lbl=$("up-name"), prog=$("up-prog"), bar=$("up-bar");
+  const totalBytes=queue.reduce((s,f)=>s+(f.size||0),0);
+  let doneBytes=0, uploaded=0, lastUploadedName="";
+  const failed=[];
+
+  uploadBusy=true;
+  if(btn) btn.disabled=true;
+  if(inp) inp.disabled=true;
+  if(prog) prog.style.display="block";
+  if(bar) bar.style.width="0%";
+  try{
+    for(let i=0;i<queue.length;i++){
+      const f=queue[i], fSize=f.size||0;
+      if(lbl){
+        lbl.textContent=(queue.length===1?"Uploading "+f.name+"...":"Uploading ("+(i+1)+"/"+queue.length+") "+f.name+"...");
+      }
+      const dest=(targetDir==="/"?"":targetDir)+"/"+f.name;
+      let ov=(allowOverwriteExisting && conflictSet.has(f))?1:0;
+      const setProg=(loaded,fileTotal)=>{
+        if(!bar) return;
+        if(totalBytes>0){
+          const cur=Math.min(fileTotal||fSize,loaded||0);
+          bar.style.width=Math.min(100,Math.round((doneBytes+cur)*100/totalBytes))+"%";
+        }else{
+          const frac=(i+(fileTotal>0?Math.min(1,loaded/fileTotal):0))/queue.length;
+          bar.style.width=Math.min(100,Math.round(frac*100))+"%";
+        }
+      };
+      let res=await uploadOneFile("/api/upload?path="+encodeURIComponent(dest)+"&overwrite="+ov,f,setProg);
+      if(!res.ok && res.status===409 && ov===0 && res.error==="File exists"){
+        if(confirm("Overwrite "+f.name+"?")){
+          ov=1;
+          res=await uploadOneFile("/api/upload?path="+encodeURIComponent(dest)+"&overwrite=1",f,setProg);
+        }else{
+          skipped++;
+          doneBytes+=fSize;
+          setProg(0,0);
+          continue;
+        }
+      }
+      doneBytes+=fSize;
+      if(totalBytes===0 && bar) bar.style.width=Math.min(100,Math.round((i+1)*100/queue.length))+"%";
+      if(res.ok){
+        uploaded++;
+        lastUploadedName=f.name;
+      }else{
+        failed.push({name:f.name,err:res.error||"Upload failed"});
+        if(res.status===0) break;
+      }
+    }
+  }finally{
+    uploadBusy=false;
+    if(prog) prog.style.display="none";
+    if(btn) btn.disabled=false;
+    if(inp){inp.disabled=false; inp.value="";}
+    showChosen("upload-file","up-name");
+  }
+
+  if(uploaded>0) loadFiles(curDir);
+  if(uploaded===1 && !failed.length && !skipped && !dirSkips){
+    toast("Uploaded "+lastUploadedName);
+    return;
+  }
+  const parts=[];
+  if(uploaded>0) parts.push("Uploaded "+(uploaded===1?lastUploadedName:uploaded+" files"));
+  if(skipped>0) parts.push(skipped+" skipped");
+  if(dirSkips>0) parts.push(dirSkips+(dirSkips===1?" folder":" folders")+" ignored");
+  if(failed.length>0) parts.push(failed.length+" failed: "+failed[0].err);
+  if(parts.length) toast(parts.join(", "),failed.length>0||uploaded===0);
+}
+
+function uploadFile(){
+  if(uploadBusy) return toast("Upload already in progress",true);
+  const inp=$("upload-file");
+  if(!inp||!inp.files.length) return toast("Choose a file first",true);
+  uploadFiles(inp.files,0);
+}
+
+async function downloadFile(path,isMounted){
+  if(isMounted){
+    const norm=path.toLowerCase();
+    const drv=lastDrives.find(d=>d.inserted && ((d.path||"").toLowerCase()===norm));
+    if(drv && !drv.writeProtect){
+      toast("Eject or write protect first",true);
+      return;
+    }
+  }
+  try{
+    const r=await fetch("/api/download?path="+encodeURIComponent(path));
+    if(!r.ok){
+      const txt=await r.text();
+      let d=null; try{d=JSON.parse(txt);}catch(e){}
+      toast((d&&d.error)||txt||r.statusText,true);
+      return;
+    }
+    const blob=await r.blob();
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement("a");
+    a.href=url;
+    a.download=path.split("/").pop()||"download.bin";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }catch(e){
+    toast(e.message||"Download failed",true);
+  }
+}
+
+async function loadLogs(manual){
+  try{
+    const r=await fetch("/api/logs");
+    if(!r.ok) throw new Error(r.statusText);
+    const txt=await r.text();
+    const pre=$("logs-pre");
+    if(pre){
+      pre.textContent=txt;
+      if($("logs-auto") && $("logs-auto").checked) pre.scrollTop=pre.scrollHeight;
+    }
+    if(manual) toast("Logs refreshed");
+  }catch(e){if(manual) toast("Failed to load logs",true);}
+}
+
+async function clearLogs(){
+  try{
+    await api("/api/logs/clear",{method:"POST"});
+    loadLogs();
+    toast("Logs cleared");
+  }catch(e){toast(e.message,true);}
+}
+
+async function copyLogs(){
+  const pre=$("logs-pre");
+  if(!pre) return;
+  const txt=pre.textContent;
+  try{
+    if(navigator.clipboard && window.isSecureContext){
+      await navigator.clipboard.writeText(txt);
+    }else{
+      const ta=document.createElement("textarea");
+      ta.value=txt;
+      ta.setAttribute("readonly","");
+      ta.style.position="fixed";
+      ta.style.opacity="0";
+      document.body.appendChild(ta);
+      ta.select();
+      const ok=document.execCommand("copy");
+      document.body.removeChild(ta);
+      if(!ok) throw new Error("Copy failed");
+    }
+    toast("Logs copied");
+  }catch(e){toast("Copy failed",true);}
+}
+
+function markRebooting(){
+  awaitingReboot=true;
+  rebootStartUptime=lastUptime;
+  statusFailed=false;
+  if(wsTimer){clearTimeout(wsTimer); wsTimer=null;}
+  if(ws){
+    ws.onclose=null; ws.onerror=null;
+    try{ws.close();}catch(e){}
+    ws=null;
+  }
+  if(oledUiEnabled) setWsUi(false,"WS: rebooting...");
+}
+
+async function uploadFirmware(){
+  if(uploadBusy) return toast("Upload already in progress",true);
+  const inp=$("fw-file");
+  if(!inp.files.length) return toast("Choose esfloppy_fw.bin",true);
+  const f=inp.files[0];
+  if(f.size<48) return toast("File too small to be ESFloppy firmware",true);
+  try{
+    const hdr=new Uint8Array(await f.slice(0,24).arrayBuffer());
+    const magic=String.fromCharCode(...hdr.slice(0,8));
+    if(magic!=="ESFloppy") return toast("Not an esfloppy_fw.bin file (bad ESFloppy header)",true);
+    const dv=new DataView(hdr.buffer);
+    const fwSz=dv.getUint32(16,true);
+    if(fwSz===0 || fwSz!==f.size-24) return toast("Invalid firmware size in header",true);
+    if(lastOtaNextSize && fwSz>lastOtaNextSize) return toast("Firmware exceeds OTA slot size",true);
+  }catch(e){return toast("Cannot read firmware file",true);}
+  const force=$("fw-force").checked?1:0;
+  const btn=$("fw-btn"), st=$("fw-status");
+  if(btn) btn.disabled=true;
+  if(st) st.textContent="Uploading firmware...";
+  uploadWithProgress("/api/fwupdate?force="+force,f,"fw-prog","fw-bar",()=>{
+    fwRebootWait=true;
+    if(st) st.textContent="Flashing & rebooting - waiting for ESFloppy to come back online...";
+    toast("Firmware uploaded, flashing & rebooting...");
+    inp.value="";
+    showChosen("fw-file","fw-name");
+    markRebooting();
+  },(err)=>{
+    if(btn) btn.disabled=false;
+    if(st) st.textContent="Update failed: "+err;
+  });
+}
+
+async function saveMode(){
+  const m=$("mode-select").value;
+  try{
+    await api("/api/mode?mode="+m,{method:"POST"});
+    modeDirty=false;
+    toast("Saved mode, rebooting...");
+    markRebooting();
+  }catch(e){toast(e.message,true);}
+}
+
+async function loadWifi(){
+  try{
+    const w=await api("/api/wifi");
+    const el=$("wifi-ssid");
+    if(el && document.activeElement!==el) el.value=w.ssid||"";
+  }catch(e){}
+}
+
+async function saveWifi(){
+  const s=$("wifi-ssid").value;
+  const p=$("wifi-pass").value;
+  if(!s) return toast("SSID cannot be empty",true);
+  if(/[\r\n]/.test(s)||/[\r\n]/.test(p)) return toast("SSID and password cannot contain newlines",true);
+  if(new TextEncoder().encode(s).length>32) return toast("SSID is too long (32 bytes at most)",true);
+  try{
+    await api("/api/wifi?ssid="+encodeURIComponent(s)+"&pass="+encodeURIComponent(p),{method:"POST"});
+    toast("WiFi saved, rebooting...");
+    markRebooting();
+  }catch(e){toast(e.message,true);}
+}
+
+async function saveBoardSettings(){
+  const raw=$("cfg-boardname").value.trim().toLowerCase();
+  if(!/^[a-z0-9]([a-z0-9-]{0,22}[a-z0-9])?$/.test(raw)){
+    return toast("Board name must be 1 to 24 chars: a-z, 0-9, hyphen, no edge hyphen",true);
+  }
+  const ab=$("cfg-autoboot").value;
+  const p9=$("cfg-pin9").value;
+  const mn=$("cfg-menu").value;
+  const up=$("cfg-upper").value;
+  const nameChanged=(raw!==curBoardName);
+  try{
+    // Boot Menu and Pin 9 go only when loaded from the board or changed by the user, never the page defaults
+    let q="/api/settings?boardName="+encodeURIComponent(raw)+"&autoBoot="+encodeURIComponent(ab);
+    if(pin9Loaded||pin9Dirty) q+="&pin9d2="+encodeURIComponent(p9);
+    if(menuLoaded||menuDirty) q+="&bootMenu="+encodeURIComponent(mn);
+    if(upperLoaded||upperDirty) q+="&menuUpper="+encodeURIComponent(up);
+    const r=await api(q,{method:"POST"});
+    boardNameDirty=false;
+    autoBootDirty=false;
+    pin9Dirty=false;
+    menuDirty=false;
+    upperDirty=false;
+    let m=nameChanged?"Settings saved (reboot to apply board name)":"Settings saved";
+    if(r&&r.menuAction==="mounted") m+=". Boot menu off: disks mounted, reset the computer to boot them";
+    else if(r&&r.menuAction==="armed") m+=". Boot menu on: reset the computer to get the menu";
+    else if(r&&r.menuAction==="busy") m+=". Boot menu off: a drive was busy, disks mount at the next power-on";
+    toast(m);
+    loadStatus();
+  }catch(e){toast(e.message,true);}
+}
+
+async function rebootBoard(){
+  if(!confirm("Reboot ESFloppy now?")) return;
+  try{
+    await api("/api/reboot",{method:"POST"});
+    toast("Rebooting...");
+    markRebooting();
+  }catch(e){toast(e.message,true);}
+}
+
+function drawOledBuffer(buf){
+  const c=$("oled"), ctx=c.getContext("2d");
+  const img=ctx.createImageData(128,64);
+  for(let page=0;page<8;page++){
+    for(let x=0;x<128;x++){
+      const b=buf[page*128+x];
+      for(let bit=0;bit<8;bit++){
+        const y=page*8+bit;
+        const on=(b>>bit)&1;
+        const idx=(y*128+x)*4;
+        img.data[idx]=on?255:10;
+        img.data[idx+1]=on?255:12;
+        img.data[idx+2]=on?255:14;
+        img.data[idx+3]=255;
+      }
+    }
+  }
+  ctx.putImageData(img,0,0);
+}
+
+function forceReconnectWs(){
+  if(wsTimer){clearTimeout(wsTimer); wsTimer=null;}
+  if(ws){
+    ws.onclose=null; ws.onerror=null;
+    try{ws.close();}catch(e){}
+    ws=null;
+  }
+  setWsUi(false,"WS: reconnecting...");
+  wsTimer=setTimeout(connectWs,800);
+}
+
+function connectWs(){
+  if(!oledUiEnabled) return;
+  if(wsTimer){clearTimeout(wsTimer); wsTimer=null;}
+  if(ws){
+    ws.onclose=null; ws.onerror=null;
+    try{ws.close();}catch(e){}
+    ws=null;
+  }
+  const proto=location.protocol==="https:"?"wss:":"ws:";
+  ws=new WebSocket(proto+"//"+location.host+"/ws");
+  ws.binaryType="arraybuffer";
+  ws.onopen=()=>{setWsUi(true,"WS: connected"); ws.send("sync");};
+  ws.onerror=()=>{if(ws) ws.close();};
+  ws.onclose=()=>{ws=null; setWsUi(false,"WS: offline"); wsTimer=setTimeout(connectWs,2000);};
+  ws.onmessage=ev=>{
+    if(ev.data instanceof ArrayBuffer && ev.data.byteLength===1024){
+      drawOledBuffer(new Uint8Array(ev.data));
+    }
+  };
+}
+
+function sendBtn(b){
+  if(ws && ws.readyState===1) ws.send("btn:"+b);
+  else toast("WebSocket not connected",true);
+}
+
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));}
+
+async function loadCat(){
+  try{
+    const r=await fetch("/api/cat.bin");
+    if(!r.ok) return;
+    const buf=new Uint8Array(await r.arrayBuffer());
+    if(buf.byteLength!==1024) return;
+    const c=$("hdr-cat"), ctx=c.getContext("2d");
+    const img=ctx.createImageData(128,64);
+    for(let y=0;y<64;y++){
+      for(let x=0;x<128;x++){
+        const on=(buf[y*16+(x>>3)]>>(x&7))&1;
+        const idx=(y*128+x)*4;
+        img.data[idx]=on?0:255;
+        img.data[idx+1]=on?0:255;
+        img.data[idx+2]=on?0:255;
+        img.data[idx+3]=255;
+      }
+    }
+    ctx.putImageData(img,0,0);
+  }catch(e){}
+}
+
+(function initWindowDrag(){
+  const win=$("win");
+  const bar=document.querySelector(".s6-titlebar");
+  const topBar=document.querySelector(".crt-top");
+  if(!win||!bar) return;
+  const mobMq=window.matchMedia("(max-width:540px)");
+  let dx=0, dy=0, dragging=false, pid=null, sx=0, sy=0, bL=0, bT=0, wW=0, wH=0;
+
+  const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+  function apply(x,y){
+    dx=Math.round(x); dy=Math.round(y);
+    win.style.transform=(dx||dy)?`translate(${dx}px,${dy}px)`:"";
+  }
+  function bounds(){
+    const vw=document.documentElement.clientWidth, vh=window.innerHeight;
+    const minT=topBar?Math.ceil(topBar.getBoundingClientRect().bottom):0;
+    const minL=wW+4<=vw?2:Math.min(0,vw-wW);
+    const maxL=wW+4<=vw?vw-wW-4:Math.max(0,vw-wW);
+    const maxT=Math.max(minT,vh-wH-4);
+    return {minL,maxL,minT,maxT};
+  }
+  function reclamp(){
+    if(mobMq.matches){ apply(0,0); return; }
+    if(!dx&&!dy) return;
+    const r=win.getBoundingClientRect();
+    wW=r.width; wH=r.height;
+    const baseL=r.left-dx, baseT=r.top-dy;
+    const b=bounds();
+    apply(clamp(r.left,b.minL,b.maxL)-baseL, clamp(r.top,b.minT,b.maxT)-baseT);
+  }
+
+  bar.addEventListener("pointerdown",e=>{
+    if(mobMq.matches) return;
+    if(e.pointerType==="mouse"&&e.button!==0) return;
+    if(e.target.closest(".s6-close-wrap")) return;
+    const r=win.getBoundingClientRect();
+    bL=r.left-dx; bT=r.top-dy; wW=r.width; wH=r.height;
+    sx=e.clientX-dx; sy=e.clientY-dy;
+    dragging=true; pid=e.pointerId;
+    win.classList.add("dragging");
+    if(bar.setPointerCapture) bar.setPointerCapture(pid);
+    e.preventDefault();
+  });
+  bar.addEventListener("pointermove",e=>{
+    if(!dragging||e.pointerId!==pid) return;
+    const b=bounds();
+    const tL=clamp(bL+(e.clientX-sx),b.minL,b.maxL);
+    const tT=clamp(bT+(e.clientY-sy),b.minT,b.maxT);
+    apply(tL-bL, tT-bT);
+  });
+  function endDrag(e){
+    if(!dragging||(e&&e.pointerId!==pid)) return;
+    dragging=false;
+    win.classList.remove("dragging");
+    if(pid!==null&&bar.hasPointerCapture&&bar.hasPointerCapture(pid)) try{bar.releasePointerCapture(pid);}catch(_){}
+    pid=null;
+  }
+  bar.addEventListener("pointerup",endDrag);
+  bar.addEventListener("pointercancel",endDrag);
+  bar.addEventListener("lostpointercapture",endDrag);
+  bar.addEventListener("dblclick",e=>{
+    if(mobMq.matches||e.target.closest(".s6-close-wrap")) return;
+    apply(0,0);
+  });
+  window.addEventListener("resize",reclamp);
+})();
+
+function extractDroppedFiles(dt){
+  const files=[];
+  let skippedDirs=0;
+  if(dt && dt.items && dt.items.length){
+    let sawFileItem=false;
+    for(const item of Array.from(dt.items)){
+      if(item.kind!=="file") continue;
+      sawFileItem=true;
+      const entry=item.webkitGetAsEntry?item.webkitGetAsEntry():null;
+      if(entry && entry.isDirectory){
+        skippedDirs++;
+        continue;
+      }
+      const f=item.getAsFile?item.getAsFile():null;
+      if(f) files.push(f);
+    }
+    if(sawFileItem) return {files,skippedDirs};
+  }
+  if(dt && dt.files) return {files:Array.from(dt.files),skippedDirs:0};
+  return {files,skippedDirs};
+}
+
+(function initFileDrop(){
+  const tab=$("tab-files"), dest=$("drop-dest");
+  const navBtn=document.querySelector('input[name="navtab"][value="files"]');
+  const navLbl=navBtn?navBtn.closest(".cdev-tab"):null;
+  if(!tab) return;
+  let dragDepth=0;
+
+  const hasDragFiles=e=>!!(e.dataTransfer && e.dataTransfer.types && Array.from(e.dataTransfer.types).includes("Files"));
+  const clearOverlay=()=>{dragDepth=0; tab.classList.remove("drag-over");};
+  const showOverlay=()=>{
+    if(dest) dest.textContent="Into "+curDir;
+    tab.classList.add("drag-over");
+  };
+  const openFilesTab=()=>{
+    if(navBtn && !navBtn.checked) navBtn.checked=true;
+    if(curTab!=="files") switchTab("files");
+  };
+
+  window.addEventListener("dragover",e=>{
+    if(!hasDragFiles(e)) return;
+    e.preventDefault();
+  });
+  window.addEventListener("drop",e=>{
+    if(!hasDragFiles(e)) return;
+    e.preventDefault();
+    clearOverlay();
+  });
+  window.addEventListener("blur",clearOverlay);
+
+  tab.addEventListener("dragenter",e=>{
+    if(!hasDragFiles(e)) return;
+    e.preventDefault();
+    dragDepth++;
+    showOverlay();
+  });
+  tab.addEventListener("dragover",e=>{
+    if(!hasDragFiles(e)) return;
+    e.preventDefault();
+    if(e.dataTransfer) e.dataTransfer.dropEffect=uploadBusy?"none":"copy";
+    showOverlay();
+  });
+  tab.addEventListener("dragleave",e=>{
+    if(!hasDragFiles(e)) return;
+    if(dragDepth>0) dragDepth--;
+    if(dragDepth===0 || (e.relatedTarget && !tab.contains(e.relatedTarget))) clearOverlay();
+  });
+  tab.addEventListener("drop",e=>{
+    if(!hasDragFiles(e)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    clearOverlay();
+    const dropped=extractDroppedFiles(e.dataTransfer);
+    uploadFiles(dropped.files,dropped.skippedDirs);
+  });
+
+  if(navLbl){
+    navLbl.addEventListener("dragenter",e=>{
+      if(!hasDragFiles(e)) return;
+      e.preventDefault();
+      openFilesTab();
+    });
+    navLbl.addEventListener("dragover",e=>{
+      if(!hasDragFiles(e)) return;
+      e.preventDefault();
+      openFilesTab();
+      if(e.dataTransfer) e.dataTransfer.dropEffect=uploadBusy?"none":"copy";
+    });
+    navLbl.addEventListener("drop",e=>{
+      if(!hasDragFiles(e)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      openFilesTab();
+      clearOverlay();
+      const dropped=extractDroppedFiles(e.dataTransfer);
+      uploadFiles(dropped.files,dropped.skippedDirs);
+    });
+  }
+})();
+
+loadStatus();
+loadFiles("/");
+loadWifi();
+setInterval(()=>{
+  if(!uploadBusy) loadStatus();
+  const lt=$("tab-logs");
+  const la=$("logs-auto");
+  if(!uploadBusy && lt && lt.classList.contains("active") && la && la.checked) loadLogs();
+},3000);
+</script>
+</body>
+</html>

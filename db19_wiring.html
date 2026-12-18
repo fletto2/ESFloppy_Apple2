@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ESFloppy S3 CAM - Apple DB-19 Wiring Diagram</title>
+<style>
+  :root {
+    --bg: #0f1318;
+    --card: #171c23;
+    --card2: #12161c;
+    --border: #2c3440;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent: #58a6ff;
+    --ok: #3fb950;
+    --warn: #d29922;
+    --pwr: #f0883e;
+    --danger: #f85149;
+    --bidir: #a371f7;
+    --gnd: #9ea7b3;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+  }
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 18px; }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  h1 { margin: 0; font-size: 1.35rem; }
+  .sub { color: var(--muted); font-size: 0.9rem; margin-top: 2px; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  button.btn {
+    background: #21262d;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 7px 12px;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+  button.btn:hover { border-color: #8b949e; }
+  button.btn.active { background: #1f6feb; border-color: #388bfd; color: #fff; }
+  .alerts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .alert {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--warn);
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-size: 0.86rem;
+  }
+  .alert.danger { border-left-color: var(--danger); background: #221417; }
+  .alert.pwr { border-left-color: var(--pwr); }
+  .alert.info { border-left-color: var(--accent); }
+  .alert strong { display: block; margin-bottom: 3px; font-size: 0.9rem; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+  .card h2 { margin: 0 0 10px; font-size: 1.05rem; }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .svg-wrap {
+    width: 100%;
+    overflow-x: auto;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px;
+  }
+  svg { display: block; width: 100%; height: auto; min-width: 980px; }
+  .pin-group { cursor: pointer; transition: opacity 0.12s; }
+  .wire-path { transition: opacity 0.12s, stroke-width 0.12s; cursor: pointer; }
+  .dimmed { opacity: 0.16 !important; }
+  .highlighted-wire { stroke-width: 4.5 !important; opacity: 1 !important; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  th, td {
+    text-align: left;
+    padding: 7px 8px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  th { color: var(--muted); font-weight: 600; background: #14181f; position: sticky; top: 0; }
+  tr:hover td { background: #1f252e; }
+  tr.row-hl td { background: #1d2d44 !important; }
+  tr.row-danger td { background: rgba(248, 81, 73, 0.08); }
+  tr.row-checked td { opacity: 0.6; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.83rem; }
+  .pill {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    border: 1px solid transparent;
+    white-space: nowrap;
+  }
+  .pill.in { color: var(--accent); background: rgba(88, 166, 255, 0.12); border-color: rgba(88, 166, 255, 0.35); }
+  .pill.out { color: var(--ok); background: rgba(63, 185, 80, 0.12); border-color: rgba(63, 185, 80, 0.35); }
+  .pill.bidir { color: var(--bidir); background: rgba(163, 113, 247, 0.12); border-color: rgba(163, 113, 247, 0.35); }
+  .pill.pwr { color: var(--pwr); background: rgba(240, 136, 62, 0.14); border-color: rgba(240, 136, 62, 0.4); }
+  .pill.gnd { color: var(--gnd); background: rgba(158, 167, 179, 0.12); border-color: rgba(158, 167, 179, 0.35); }
+  .pill.danger { color: var(--danger); background: rgba(248, 81, 73, 0.16); border-color: rgba(248, 81, 73, 0.45); }
+  .notes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 10px;
+  }
+  .note-box {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-size: 0.85rem;
+  }
+  .note-box h3 { margin: 0 0 6px; font-size: 0.92rem; color: var(--accent); }
+  .note-box ul { margin: 0; padding-left: 18px; }
+  .sel-detail {
+    font-size: 0.88rem;
+    padding: 8px 12px;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    margin-bottom: 10px;
+    min-height: 38px;
+  }
+  @media print {
+    body { background: #fff; color: #111; }
+    .card, .alert, .note-box, .svg-wrap, .sel-detail {
+      background: #fff !important;
+      color: #111 !important;
+      border-color: #bbb !important;
+    }
+    .sub, .muted, th { color: #444 !important; }
+    .btn-row, #clear-btn { display: none; }
+    svg { min-width: 0; width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>ESFloppy S3 CAM: Apple DB-19 Wiring Diagram</h1>
+      <div class="sub">Firmware target: <span class="mono">BOARD_S3CAM</span> (<span class="mono">ESFloppy/board.h</span>, Side 1 layout + 1 flying lead for <span class="mono">GND</span>)</div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" id="reset-hl">Clear Highlight</button>
+      <button class="btn" id="print-btn" onclick="window.print()">Print Diagram</button>
+    </div>
+  </header>
+
+  <div class="alerts">
+    <div class="alert danger">
+      <strong>DO NOT CONNECT +/-12V (Pins 5, 7, 8)</strong>
+      Cut, heat-shrink, and insulate DB-19 Pin 5 (<span class="mono">-12V</span>) and Pins 7 &amp; 8 (<span class="mono">+12V</span>). Touching any GPIO or power pin will destroy the ESP32-S3.
+    </div>
+    <div class="alert danger">
+      <strong>NEVER CONNECT DB-19 +5V WITH USB PLUGGED IN</strong>
+      DB-19 Pin 6 (<span class="mono">+5V</span>) feeds the S3 CAM <span class="mono">+5V</span> pin directly. Unplug USB before plugging into the Apple host. For USB bench work, unplug the whole harness from the host, not only Pin 6: a USB-powered board back-powers a host that is off, and a host that is on back-powers an unpowered board through the GPIOs. A diode from Pin 6 (anode) to the board's +5V (cathode), as on Alex's PCB, keeps USB and host +5V apart.
+    </div>
+    <div class="alert danger">
+      <strong>UNPLUG THE CAMERA RIBBON</strong>
+      Every drive signal GPIO (<span class="mono">4 to 14, 17, 18</span>) is also a camera bus pin. Remove the camera module before wiring and leave it out.
+    </div>
+    <div class="alert">
+      <strong>DO NOT TIE DB-19 PIN 4 TO GROUND</strong>
+      Pin 4 is <span class="mono">GND</span> on Mac/IIc, but <span class="mono">/EN3.5</span> (<span class="mono">/3.5DISK</span>) on Apple IIgs/IIc+. Wire Pin 4 only to <span class="mono">GPIO 17</span>. Only Pins 1, 2, 3 go to <span class="mono">GND</span>.
+    </div>
+    <div class="alert pwr">
+      <strong>FIT BULK CAPACITOR &amp; RING EVERY WIRE</strong>
+      Solder a 470 to 1000 uF capacitor across <span class="mono">+5V</span> &amp; <span class="mono">GND</span> near the board for WiFi TX bursts. Always verify every salvaged cable wire with a multimeter by DB-19 pin number. Never trust wire colors.
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Interactive Wiring Harness &amp; Connector Views</h2>
+    <div class="legend">
+      <span><i class="dot" style="background:var(--pwr)"></i>+5V Power (Pin 6)</span>
+      <span><i class="dot" style="background:var(--gnd)"></i>GND (Pins 1 to 3)</span>
+      <span><i class="dot" style="background:var(--accent)"></i>Input (Host -&gt; S3)</span>
+      <span><i class="dot" style="background:var(--ok)"></i>Output (S3 -&gt; Host, RDA)</span>
+      <span><i class="dot" style="background:var(--bidir)"></i>Bidirectional (PWM / WRPROT / ACK)</span>
+      <span><i class="dot" style="background:var(--danger)"></i>+/-12V DANGER (Cut / Insulate)</span>
+      <span style="margin-left:auto">Click or hover any pin or wire to isolate and inspect.</span>
+    </div>
+    <div class="sel-detail" id="sel-detail">Hover or click any DB-19 pin, S3 CAM header pin, or wire to trace the connection.</div>
+    <div class="svg-wrap">
+      <svg id="diagram" viewBox="0 0 1320 1070" xmlns="http://www.w3.org/2000/svg"></svg>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px">
+      <h2 style="margin:0">DB-19 to ESP32-S3 WROOM CAM Pinout &amp; Continuity Checkoff</h2>
+      <div class="btn-row">
+        <button class="btn active" data-filter="all">All 19 Pins</button>
+        <button class="btn" data-filter="wire">Wired Only (16 pins -&gt; 14 endpoints)</button>
+        <button class="btn" data-filter="danger">Danger / Cut (3 pins)</button>
+        <button class="btn" id="clear-checks">Reset Checks</button>
+      </div>
+    </div>
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>Done</th>
+            <th>DB-19</th>
+            <th>Macintosh</th>
+            <th>Apple IIgs / IIc+</th>
+            <th>Apple IIc</th>
+            <th>Apple II+/IIe (UniDisk)</th>
+            <th>Dir</th>
+            <th>board.h Define</th>
+            <th>S3 CAM Pin</th>
+            <th>Header Position</th>
+            <th>Bench Notes</th>
+          </tr>
+        </thead>
+        <tbody id="pin-table"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card" id="idc20">
+    <h2>Option B: 20-Pin IDC Ribbon to the S3 CAM (through Alex's DB-19 Adapter)</h2>
+    <div class="alerts">
+      <div class="alert danger">
+        <strong>THE RIBBON CARRIES +12V AND -12V</strong>
+        Alex's DB-19 Adapter converts the DB-19 to a 20-pin IDC header, so the 12V rails can land on ribbon conductors in place of the cut DB-19 wires. Conductors 9, 13, 15, 17 and 19 never go to the S3 until the ring-out below clears them. Cut them back and insulate.
+      </div>
+      <div class="alert">
+        <strong>RING OUT BEFORE ANY SOLDERING</strong>
+        Alex's adapter schematic is not available. The table below is the Apple standard mapping. Plug the ribbon into the adapter as it will be used, leave the S3 off, and meter every DB-19 pin to the cut ribbon end. Tick a row only when the meter agrees.
+      </div>
+      <div class="alert info">
+        <strong>RED STRIPE = CONDUCTOR 1 = PIN 1</strong>
+        Count conductors from the red stripe: conductor N is IDC pin N. Odd pins sit in one row of the socket and even pins in the other, so pin 2 is beside pin 1. Plug the stripe to the pin 1 end of the adapter's TO ESFLOPPY header.
+      </div>
+    </div>
+    <div class="svg-wrap" style="margin-bottom:12px">
+      <svg id="idc-diagram" viewBox="0 0 1320 600" xmlns="http://www.w3.org/2000/svg"></svg>
+    </div>
+    <h2>Harness: Ribbon to S3 CAM, Bottom View (Solder Side)</h2>
+    <div class="sel-detail" id="idc-sel-detail">Hover or click a conductor, wire or header pin to trace it.</div>
+    <div class="svg-wrap" style="margin-bottom:12px">
+      <svg id="idc-bottom" viewBox="0 0 1320 920" xmlns="http://www.w3.org/2000/svg"></svg>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px">
+      <h2 style="margin:0">Ribbon Conductor to S3 CAM Pin &amp; Ring-Out Checkoff</h2>
+      <div class="btn-row">
+        <button class="btn" id="clear-idc-checks">Reset Checks</button>
+      </div>
+    </div>
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>Rung Out</th>
+            <th>Conductor / IDC Pin</th>
+            <th>Expected DB-19 Pin</th>
+            <th>Mac</th>
+            <th>Apple IIgs / IIc+</th>
+            <th>S3 CAM Pin</th>
+            <th>Header Position</th>
+            <th>Source</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody id="idc-table"></tbody>
+      </table>
+    </div>
+    <div class="notes-grid" style="margin-top:12px">
+      <div class="note-box">
+        <h3>Ring-Out Steps</h3>
+        <ul>
+          <li>S3 not connected. Adapter not in any computer. Ribbon plugged into the adapter, far end cut and stripped.</li>
+          <li>For each DB-19 pin 1 to 19, find the conductor it rings to. Write down any DB-19 pin that rings to no conductor.</li>
+          <li>Check that no conductor rings to two DB-19 pins, except GND pins 1, 2, 3 tied together.</li>
+          <li>Wire a conductor to the S3 only when its measured DB-19 pin matches the Expected column.</li>
+        </ul>
+      </div>
+      <div class="note-box">
+        <h3>/ENABLE2 (DB-19 Pin 9) = Conductor 5</h3>
+        <ul>
+          <li>Apple's IIc map has no IDC pin for DB-19 pin 9. Alex put <span class="mono">/ENABLE2</span> on IDC pin 5, which is <span class="mono">GND</span> on a standard Disk II cable.</li>
+          <li>On Alex's Dual Disk II Adapter, DRIVE 2 header pin 14 rings to TO ESFLOPPY pin 5. The firmware has one GPIO for it, so his DB-19 adapter should use the same pin.</li>
+          <li>Conductor 5 goes to <span class="mono">GPIO 14</span> (Side 1, pin 2), never to <span class="mono">GND</span>.</li>
+<!--#DEV-BEGIN-->
+          <li>Not yet rung out on the DB-19 adapter: confirm DB-19 pin 9 to conductor 5 there.</li>
+<!--#DEV-ELSE-->
+          <li>Ring out DB-19 pin 9 to conductor 5 on your DB-19 adapter before wiring it.</li>
+<!--#DEV-END-->
+        </ul>
+      </div>
+      <div class="note-box">
+        <h3>Sources</h3>
+        <ul>
+          <li>Apple IIc External Disk note, 1983-03-09, page 1: DB-19 to Apple //e controller card 20-pin header. Gives IDC 1, 3, 5, 7 = DB-19 1 to 4, IDC 9 = -12V, 11 = +5V, 13 and 15 = +12V, 17 and 19 = +12V on the card.</li>
+          <li>FlashFloppy wiki, Apple II page: IDC 12 = DB-19 16 (SEL), IDC 20 = DB-19 10 (WRPROT), the rest as Apple.</li>
+          <li>Mac internal 20-pin table: pin 12 SEL, pin 20 n.c.</li>
+          <li>Open-Apple Vol 1 No 11 (1985) page 90: Disk II header GND 1, 3, 5, 7, +5V 11 and 12, one drive enable on 14 per connector. DB-19 16 is +5V on UniDisk and II+/IIe ports.</li>
+          <li>BMOW Floppy Emu DB-19 table: Apple II+/IIe column, pin 9 /ENABLE2, pin 16 +5V.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Bench &amp; Platform Notes</h2>
+    <div class="notes-grid">
+      <div class="note-box">
+        <h3>Signal Levels &amp; Direct Wiring</h3>
+        <ul>
+          <li>No level shifters, the same as the stock ESFloppy PCB: the host drives 3.3V GPIOs from 5V logic.</li>
+          <li>The stock PCB (v2.0 and v2.1) has 240 ohm series resistors on <span class="mono">/ENABLE2</span>, <span class="mono">PWM/WRPROT</span> and <span class="mono">HDS</span>, and a 1N4001 on the floppy +5V. To match it, add 240 ohm in series with <span class="mono">GPIO 14</span>, <span class="mono">GPIO 6</span> and <span class="mono">GPIO 8</span>, and a diode from DB-19 Pin 6 to the board's <span class="mono">+5V</span>.</li>
+          <li>On a ribbon harness, IDC conductor 3 is grounded. That is right for Alex's DB-19 Adapter only: on his Apple /// Adapter conductor 3 carries <span class="mono">/ENABLE3</span>, so do not reuse this harness with it.</li>
+          <li>All 12 active DB-19 signals sit on Side 1 (<span class="mono">GPIO 4 to 14, 17</span>), leaving Side 2 free except one flying lead for <span class="mono">GND</span>.</li>
+          <li><span class="mono">GPIO 18</span> (<span class="mono">MT0_ENABLE3</span>) is on Side 1 for Apple /// only. Leave it unconnected on DB-19.</li>
+          <li>Never use strapping pins <span class="mono">0, 3, 45, 46</span>, PSRAM <span class="mono">35 to 37</span>, or SDMMC <span class="mono">38 to 40</span>.</li>
+        </ul>
+      </div>
+      <div class="note-box">
+        <h3>Apple IIgs &amp; Apple IIc+</h3>
+        <ul>
+          <li>Pin 4 carries <span class="mono">/EN3.5</span> (<span class="mono">GPIO 17</span>); Pin 9 carries <span class="mono">/ENABLE2</span> (<span class="mono">GPIO 14</span>); Pin 17 carries <span class="mono">/ENABLE1</span> (<span class="mono">GPIO 13</span>).</li>
+          <li>Supports <strong>Dual Disk II</strong>, <strong>SmartPort HD</strong>, and <strong>UniDisk 3.5&quot;</strong> directly over DB-19.</li>
+          <li>Firmware ignores <span class="mono">/EN3.5</span> until it sees Pin 4 go high once (<span class="mono">ignoreEN35</span>).</li>
+        </ul>
+      </div>
+      <div class="note-box">
+        <h3>Apple IIc &amp; Macintosh</h3>
+        <ul>
+          <li><strong>Apple IIc:</strong> Pin 4 is grounded (auto-ignored by firmware). External DB-19 is Drive 2 in Disk II mode (non-bootable); boot via <strong>SmartPort HD</strong> or <strong>UniDisk 3.5&quot;</strong> (ROM other than 255). Pin 9 is <span class="mono">/EXTINT</span>, Pin 16 is <span class="mono">NC</span>.</li>
+          <li><strong>Macintosh:</strong> Supports <strong>Mac 400K/800K</strong> and <strong>HD20 (DCD)</strong>. Pin 10 is <span class="mono">PWM</span> input; Pin 17 is <span class="mono">/ENBL</span> (<span class="mono">GPIO 13</span>); Pin 9 is <span class="mono">NC</span>.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const PINS = [
+  { db: 1,  mac: "GND",        iigs: "GND",           iic: "GND",       cat: "gnd",    dir: "GND",   def: "-",               s3: "GND",     side: "Side 2", pos: 1,  color: "#9ea7b3", notes: "Tie DB-19 pins 1+2+3 together to S3 GND (flying lead) and bulk cap (-)." },
+  { db: 2,  mac: "GND",        iigs: "GND",           iic: "GND",       cat: "gnd",    dir: "GND",   def: "-",               s3: "GND",     side: "Side 2", pos: 1,  color: "#9ea7b3", notes: "Tie with pins 1 & 3 to S3 Side 2 GND." },
+  { db: 3,  mac: "GND",        iigs: "GND",           iic: "GND",       cat: "gnd",    dir: "GND",   def: "-",               s3: "GND",     side: "Side 2", pos: 1,  color: "#9ea7b3", notes: "Tie with pins 1 & 2 to S3 Side 2 GND." },
+  { db: 4,  mac: "GND",        iigs: "/EN3.5 (3.5DISK)", iic: "GND",    cat: "in",     dir: "IN",    def: "MT1_EN35_INT_EXT",s3: "GPIO 17", side: "Side 1", pos: 12, color: "#38bdf8", notes: "INPUT_PULLUP. Do NOT tie to GND on board; Mac/IIc grounds it in cable/host, IIgs drives /EN3.5." },
+  { db: 5,  mac: "-12V",       iigs: "-12V",          iic: "-12V",      cat: "danger", dir: "DANGER",def: "-",               s3: "DO NOT CONNECT", side: "-", pos: 0, color: "#f85149", notes: "CUT AND INSULATE WIRE. -12V rail will destroy the ESP32-S3." },
+  { db: 6,  mac: "+5V",        iigs: "+5V",           iic: "+5V",       cat: "pwr",    dir: "PWR",   def: "+5V",             s3: "+5V",     side: "Side 1", pos: 1,  color: "#f0883e", notes: "Host power to S3 +5V pin (+ bulk cap +). NEVER attach while USB is connected." },
+  { db: 7,  mac: "+12V",       iigs: "+12V",          iic: "+12V",      cat: "danger", dir: "DANGER",def: "-",               s3: "DO NOT CONNECT", side: "-", pos: 0, color: "#f85149", notes: "CUT AND INSULATE WIRE. +12V rail will destroy the ESP32-S3." },
+  { db: 8,  mac: "+12V",       iigs: "+12V",          iic: "+12V",      cat: "danger", dir: "DANGER",def: "-",               s3: "DO NOT CONNECT", side: "-", pos: 0, color: "#f85149", notes: "CUT AND INSULATE WIRE. +12V rail will destroy the ESP32-S3." },
+  { db: 9,  mac: "NC",         iigs: "/ENABLE2 (DR2)",iic: "/EXTINT",   cat: "in",     dir: "IN",    def: "DR0_ENABLE2",     s3: "GPIO 14", side: "Side 1", pos: 2,  color: "#58a6ff", notes: "INPUT_PULLUP. Drive 2 enable on IIgs/IIc+ (Dual Disk II)." },
+  { db: 10, mac: "PWM",        iigs: "WRPROT / ACK",  iic: "WRPROT / ACK", cat: "bidir", dir: "BI",   def: "SNS_PWM_WRPROT",  s3: "GPIO 6",  side: "Side 1", pos: 16, color: "#a371f7", notes: "Input on Mac (PWM); tri-stated Output on Apple II (WRPROT / SmartPort ACK)." },
+  { db: 11, mac: "PH0 / CA0",  iigs: "PH0 / REQ",     iic: "PH0 / REQ", cat: "in",     dir: "IN",    def: "PH0",             s3: "GPIO 12", side: "Side 1", pos: 4,  color: "#58a6ff", notes: "Stepper Phase 0 / IWM CA0 / SmartPort REQ." },
+  { db: 12, mac: "PH1 / CA1",  iigs: "PH1",           iic: "PH1",       cat: "in",     dir: "IN",    def: "PH1",             s3: "GPIO 11", side: "Side 1", pos: 5,  color: "#58a6ff", notes: "Stepper Phase 1 / IWM CA1." },
+  { db: 13, mac: "PH2 / CA2",  iigs: "PH2",           iic: "PH2",       cat: "in",     dir: "IN",    def: "PH2",             s3: "GPIO 10", side: "Side 1", pos: 6,  color: "#58a6ff", notes: "Stepper Phase 2 / IWM CA2." },
+  { db: 14, mac: "PH3 / LSTRB",iigs: "PH3",           iic: "PH3",       cat: "in",     dir: "IN",    def: "PH3",             s3: "GPIO 9",  side: "Side 1", pos: 7,  color: "#58a6ff", notes: "Stepper Phase 3 / IWM LSTRB / HD20 drive advance." },
+  { db: 15, mac: "/WRREQ",     iigs: "/WRREQ",        iic: "/WRREQ",    cat: "in",     dir: "IN",    def: "WRQ",             s3: "GPIO 7",  side: "Side 1", pos: 15, color: "#79c0ff", notes: "Active-low Write Request from host." },
+  { db: 16, mac: "HDSEL",      iigs: "HDSEL",         iic: "NC",        cat: "in",     dir: "IN",    def: "HDS_A2EMUL",      s3: "GPIO 8",  side: "Side 1", pos: 10, color: "#58a6ff", notes: "INPUT_PULLUP. Head Select for 3.5in double-sided drives (NC on IIc)." },
+  { db: 17, mac: "/ENBL",      iigs: "/ENABLE1 (DR1)",iic: "/ENABLE1",  cat: "in",     dir: "IN",    def: "DR1_ENABLE1",     s3: "GPIO 13", side: "Side 1", pos: 3,  color: "#58a6ff", notes: "INPUT_PULLUP. Primary drive enable." },
+  { db: 18, mac: "RDDATA",     iigs: "RDDATA",        iic: "RDDATA",    cat: "out",    dir: "OUT",   def: "RDA",             s3: "GPIO 4",  side: "Side 1", pos: 18, color: "#3fb950", notes: "Read Data output to host (tri-stated when deselected in Disk II / SmartPort)." },
+  { db: 19, mac: "WRDATA",     iigs: "WRDATA",        iic: "WRDATA",    cat: "in",     dir: "IN",    def: "WRD",             s3: "GPIO 5",  side: "Side 1", pos: 17, color: "#79c0ff", notes: "Write Data input from host." }
+];
+
+// Apple II+/IIe DB-19 ports (UniDisk 3.5 / Liron and similar controller cards).
+// Source: Open-Apple Vol 1 No 11 (1985) p90 and the BMOW Floppy Emu pinout table.
+const IIE = {
+  1: "GND", 2: "GND", 3: "GND", 4: "GND", 5: "-12V", 6: "+5V", 7: "+12V", 8: "+12V",
+  9: "/ENABLE2", 10: "WRPROT", 11: "PH0", 12: "PH1", 13: "PH2", 14: "PH3",
+  15: "/WRREQ", 16: "+5V RAIL", 17: "/ENABLE1", 18: "RDDATA", 19: "WRDATA"
+};
+PINS.forEach(p => { p.iie = IIE[p.db]; });
+PINS.find(p => p.db === 16).notes = "INPUT_PULLUP. Head Select on Mac and IIgs (NC on IIc). WARNING: the +5V rail on Apple II+/IIe (UniDisk) DB-19 ports, straight into GPIO 8.";
+
+const S3_SIDE1 = [
+  { label: "+5V",  note: "DB19 Pin 6 (+5V) + bulk cap (+)", dbPins: [6],  cat: "pwr" },
+  { label: "14",   note: "DR0_ENABLE2 <- DB19 Pin 9",       dbPins: [9],  cat: "in" },
+  { label: "13",   note: "DR1_ENABLE1 <- DB19 Pin 17",      dbPins: [17], cat: "in" },
+  { label: "12",   note: "PH0 <- DB19 Pin 11",              dbPins: [11], cat: "in" },
+  { label: "11",   note: "PH1 <- DB19 Pin 12",              dbPins: [12], cat: "in" },
+  { label: "10",   note: "PH2 <- DB19 Pin 13",              dbPins: [13], cat: "in" },
+  { label: "9",    note: "PH3 <- DB19 Pin 14",              dbPins: [14], cat: "in" },
+  { label: "46",   note: "Strapping pin - DO NOT USE",      dbPins: [],   cat: "res" },
+  { label: "3",    note: "Strapping pin - DO NOT USE",      dbPins: [],   cat: "res" },
+  { label: "8",    note: "HDS_A2EMUL <- DB19 Pin 16",       dbPins: [16], cat: "in" },
+  { label: "18",   note: "MT0_ENABLE3 (Disk /// only, NC)", dbPins: [],   cat: "nc" },
+  { label: "17",   note: "MT1_EN35_INT_EXT <- DB19 Pin 4",  dbPins: [4],  cat: "in" },
+  { label: "16",   note: "Free / unused",                   dbPins: [],   cat: "nc" },
+  { label: "15",   note: "Free / unused",                   dbPins: [],   cat: "nc" },
+  { label: "7",    note: "WRQ <- DB19 Pin 15",              dbPins: [15], cat: "in" },
+  { label: "6",    note: "SNS_PWM_WRPROT <-> DB19 Pin 10",  dbPins: [10], cat: "bidir" },
+  { label: "5",    note: "WRD <- DB19 Pin 19",              dbPins: [19], cat: "in" },
+  { label: "4",    note: "RDA -> DB19 Pin 18",              dbPins: [18], cat: "out" },
+  { label: "EN",   note: "Reset (EN), check your silkscreen", dbPins: [],   cat: "res" },
+  { label: "3V3",  note: "3.3V out - NOT a supply input",   dbPins: [],   cat: "res" }
+];
+
+const S3_SIDE2 = [
+  { label: "GND",   note: "Flying lead <- DB19 Pins 1,2,3 + cap (-)", dbPins: [1,2,3], cat: "gnd" },
+  { label: "15/19", note: "USB OTG D- (GPIO 19)",                    dbPins: [], cat: "res" },
+  { label: "20",    note: "USB OTG D+",                              dbPins: [], cat: "res" },
+  { label: "21",    note: "Free (DR1 moved to 13)",                  dbPins: [], cat: "nc" },
+  { label: "47",    note: "Free",                                    dbPins: [], cat: "nc" },
+  { label: "48",    note: "Onboard WS2812 RGB LED",                  dbPins: [], cat: "res" },
+  { label: "45",    note: "Strapping pin - DO NOT USE",              dbPins: [], cat: "res" },
+  { label: "0",     note: "BOOT button / strapping",                 dbPins: [], cat: "res" },
+  { label: "35",    note: "Octal PSRAM (reserved)",                  dbPins: [], cat: "res" },
+  { label: "36",    note: "Octal PSRAM (reserved)",                  dbPins: [], cat: "res" },
+  { label: "37",    note: "Octal PSRAM (reserved)",                  dbPins: [], cat: "res" },
+  { label: "38",    note: "SDMMC CMD (SD slot)",                     dbPins: [], cat: "res" },
+  { label: "39",    note: "SDMMC CLK (SD slot)",                     dbPins: [], cat: "res" },
+  { label: "40",    note: "SDMMC D0 (SD slot)",                      dbPins: [], cat: "res" },
+  { label: "41",    note: "Free",                                    dbPins: [], cat: "nc" },
+  { label: "42",    note: "Free",                                    dbPins: [], cat: "nc" },
+  { label: "2",     note: "Free",                                    dbPins: [], cat: "nc" },
+  { label: "1",     note: "LED activity output",                     dbPins: [], cat: "res" },
+  { label: "RX",    note: "UART0 RX (GPIO 44), check your silkscreen", dbPins: [], cat: "res" },
+  { label: "TX",    note: "UART0 TX (GPIO 43)",                      dbPins: [], cat: "res" }
+];
+
+const CAT_COLORS = {
+  pwr: "#f0883e",
+  gnd: "#9ea7b3",
+  in: "#58a6ff",
+  out: "#3fb950",
+  bidir: "#a371f7",
+  danger: "#f85149",
+  res: "#6e4c4c",
+  nc: "#484f58"
+};
+
+function svgEl(tag, attrs, text) {
+  const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [k, v] of Object.entries(attrs || {})) el.setAttribute(k, String(v));
+  if (text !== undefined) el.textContent = text;
+  return el;
+}
+
+const pinByDb = Object.fromEntries(PINS.map(p => [p.db, p]));
+let activePinSet = null;
+let currentFilter = "all";
+
+function drawConnectorFace(svg, x, y, title, subtitle, topRow, botRow) {
+  const g = svgEl("g");
+  g.appendChild(svgEl("rect", { x, y, width: 575, height: 168, rx: 8, fill: "#171c23", stroke: "#2c3440" }));
+  g.appendChild(svgEl("text", { x: x + 16, y: y + 24, fill: "#e6edf3", "font-size": 14, "font-weight": 700 }, title));
+  g.appendChild(svgEl("text", { x: x + 16, y: y + 41, fill: "#8b949e", "font-size": 11.5 }, subtitle));
+
+  // D-sub shell (wider top, narrower bottom)
+  const sx = x + 52, sy = y + 54, sw = 470, sh = 96;
+  const poly = `${sx},${sy} ${sx + sw},${sy} ${sx + sw - 26},${sy + sh} ${sx + 26},${sy + sh}`;
+  g.appendChild(svgEl("polygon", { points: poly, fill: "#222933", stroke: "#8b949e", "stroke-width": 2 }));
+  const inner = `${sx + 18},${sy + 10} ${sx + sw - 18},${sy + 10} ${sx + sw - 38},${sy + sh - 10} ${sx + 38},${sy + sh - 10}`;
+  g.appendChild(svgEl("polygon", { points: inner, fill: "#0d1117", stroke: "#3b4452", "stroke-width": 1.5 }));
+
+  // Mounting holes
+  g.appendChild(svgEl("circle", { cx: x + 26, cy: sy + sh / 2, r: 9, fill: "#0f1318", stroke: "#6e7681", "stroke-width": 1.5 }));
+  g.appendChild(svgEl("circle", { cx: x + 549, cy: sy + sh / 2, r: 9, fill: "#0f1318", stroke: "#6e7681", "stroke-width": 1.5 }));
+
+  const drawRow = (pins, cy, count) => {
+    const startX = sx + 54;
+    const step = 40;
+    const offset = (count === 9) ? step / 2 : 0;
+    pins.forEach((db, idx) => {
+      const p = pinByDb[db];
+      const cx = startX + offset + idx * step;
+      const pg = svgEl("g", { class: "pin-group", "data-dbpins": String(db) });
+      pg.appendChild(svgEl("circle", { cx, cy, r: 14, fill: "#161b22", stroke: p.color, "stroke-width": 2.4 }));
+      pg.appendChild(svgEl("text", { x: cx, y: cy + 4, "text-anchor": "middle", fill: "#e6edf3", "font-size": 11.5, "font-weight": 700, "font-family": "ui-monospace,Consolas,monospace" }, String(db)));
+      pg.addEventListener("mouseenter", () => applyHighlight([db], db));
+      pg.addEventListener("mouseleave", () => applyHighlight(activePinSet, activePinSet ? activePinSet[0] : null));
+      pg.addEventListener("click", () => toggleLock([db], db));
+      g.appendChild(pg);
+    });
+  };
+
+  drawRow(topRow, sy + 32, 10);
+  drawRow(botRow, sy + 67, 9);
+  svg.appendChild(g);
+}
+
+function buildDiagram() {
+  const svg = document.getElementById("diagram");
+  svg.innerHTML = "";
+
+  // Top DB-19 Front and Rear views
+  drawConnectorFace(
+    svg, 15, 14,
+    "DB-19 Male Plug - FRONT (Mating / Pin Face)",
+    "Looking straight into the male pins (wide edge on top): 1-10 top L->R, 11-19 bottom L->R",
+    [1,2,3,4,5,6,7,8,9,10],
+    [11,12,13,14,15,16,17,18,19]
+  );
+  drawConnectorFace(
+    svg, 730, 14,
+    "DB-19 Male Plug - REAR (Solder-Cup / Wire Side)",
+    "Looking at the back wire side (wide edge on top): 10-1 top L->R, 19-11 bottom L->R",
+    [10,9,8,7,6,5,4,3,2,1],
+    [19,18,17,16,15,14,13,12,11]
+  );
+
+  // Harness section titles
+  svg.appendChild(svgEl("text", { x: 25, y: 215, fill: "#e6edf3", "font-size": 14, "font-weight": 700 }, "DB-19 Cable Pins (1 - 19)"));
+  svg.appendChild(svgEl("text", { x: 840, y: 210, "text-anchor": "middle", fill: "#e6edf3", "font-size": 14, "font-weight": 700 }, "ESP32-S3 WROOM CAM (BOTTOM View, Solder Side)"));
+
+  const dbX = 275;
+  const dbStartY = 340;
+  const dbStep = 34;
+
+  // Board PCB layout, bottom view: +5V top left, GND top right, 3V3 bottom left, TX bottom right
+  const s1X = 640;
+  const s2X = 1040;
+  const pcbStartY = 340;
+  const pcbStep = 34;
+  const pcbTopY = 238;
+  const pcbBotY = pcbStartY + 19 * pcbStep + 40;
+  svg.appendChild(svgEl("rect", { x: s1X - 18, y: pcbTopY, width: (s2X - s1X) + 36, height: pcbBotY - pcbTopY, rx: 10, fill: "#131820", stroke: "#38414e", "stroke-width": 2 }));
+
+  // USB ports at the +5V / GND end of the board
+  svg.appendChild(svgEl("rect", { x: 725, y: pcbTopY + 8, width: 95, height: 30, rx: 4, fill: "#1f1416", stroke: "#f85149" }));
+  svg.appendChild(svgEl("text", { x: 772, y: pcbTopY + 27, "text-anchor": "middle", fill: "#f85149", "font-size": 10.5, "font-weight": 700 }, "USB UART"));
+  svg.appendChild(svgEl("rect", { x: 860, y: pcbTopY + 8, width: 95, height: 30, rx: 4, fill: "#1f1416", stroke: "#f85149" }));
+  svg.appendChild(svgEl("text", { x: 907, y: pcbTopY + 27, "text-anchor": "middle", fill: "#f85149", "font-size": 10.5, "font-weight": 700 }, "USB OTG"));
+
+  // Bulk capacitor (+5V to GND)
+  const capY = 288;
+  svg.appendChild(svgEl("path", { d: `M ${s1X} ${pcbStartY} L ${s1X} ${capY + 16} L 745 ${capY + 16}`, fill: "none", stroke: "#f0883e", "stroke-width": 2, "stroke-dasharray": "4,3" }));
+  svg.appendChild(svgEl("path", { d: `M ${s2X} ${pcbStartY} L ${s2X} ${capY + 16} L 935 ${capY + 16}`, fill: "none", stroke: "#9ea7b3", "stroke-width": 2, "stroke-dasharray": "4,3" }));
+  svg.appendChild(svgEl("rect", { x: 745, y: capY, width: 190, height: 32, rx: 5, fill: "#231b14", stroke: "#f0883e", "stroke-width": 1.5 }));
+  svg.appendChild(svgEl("text", { x: 840, y: capY + 13, "text-anchor": "middle", fill: "#f0883e", "font-size": 11, "font-weight": 700 }, "470-1000 uF Bulk Cap"));
+  svg.appendChild(svgEl("text", { x: 840, y: capY + 26, "text-anchor": "middle", fill: "#e6edf3", "font-size": 10 }, "+ side to +5V | - side to GND"));
+
+  svg.appendChild(svgEl("text", { x: 840, y: 550, "text-anchor": "middle", fill: "#8b949e", "font-size": 11 }, "Side 1 = DB-19 +5V & Signals"));
+  svg.appendChild(svgEl("text", { x: 840, y: 568, "text-anchor": "middle", fill: "#8b949e", "font-size": 11 }, "Side 2 = GND Flying Lead Only"));
+  svg.appendChild(svgEl("text", { x: 840, y: pcbBotY + 20, "text-anchor": "middle", fill: "#f85149", "font-size": 11.5, "font-weight": 700 }, "NO USB WHILE DB-19 +5V CONNECTED"));
+
+  // Map S3 pins coordinates
+  const side1Coords = {};
+  S3_SIDE1.forEach((pin, idx) => {
+    side1Coords[pin.label] = { x: s1X, y: pcbStartY + idx * pcbStep, idx };
+  });
+  const side2Coords = {};
+  S3_SIDE2.forEach((pin, idx) => {
+    side2Coords[pin.label] = { x: s2X, y: pcbStartY + idx * pcbStep, idx };
+  });
+
+  // Draw wires first so pins sit on top
+  const wiresLayer = svgEl("g");
+  svg.appendChild(wiresLayer);
+
+  // GND bus junction (DB19 pins 1, 2, 3 merge at x=355, then route over top of PCB at y=224 to Side 2 GND)
+  const gndJx = 355, gndJy = dbStartY + dbStep;
+  [1, 2, 3].forEach(db => {
+    const py = dbStartY + (db - 1) * dbStep;
+    const d = `M ${dbX} ${py} C ${dbX + 40} ${py}, ${gndJx - 35} ${gndJy}, ${gndJx} ${gndJy}`;
+    const wp = svgEl("path", { d, fill: "none", stroke: "#9ea7b3", "stroke-width": 2.4, class: "wire-path", "data-dbpins": String(db) });
+    wp.addEventListener("mouseenter", () => applyHighlight([db], db));
+    wp.addEventListener("mouseleave", () => applyHighlight(activePinSet, activePinSet ? activePinSet[0] : null));
+    wp.addEventListener("click", () => toggleLock([db], db));
+    wiresLayer.appendChild(wp);
+  });
+  // Main GND flying lead from junction over the top to Side 2 pin 1 (GND)
+  const gndDst = side2Coords["GND"];
+  const flyD = `M ${gndJx} ${gndJy} C 430 ${gndJy}, 445 224, 595 224 L 1005 224 C 1030 224, ${gndDst.x} 245, ${gndDst.x} ${gndDst.y}`;
+  const flyW = svgEl("path", { d: flyD, fill: "none", stroke: "#9ea7b3", "stroke-width": 2.8, "stroke-dasharray": "7,4", class: "wire-path", "data-dbpins": "1,2,3" });
+  flyW.addEventListener("mouseenter", () => applyHighlight([1,2,3], 1));
+  flyW.addEventListener("mouseleave", () => applyHighlight(activePinSet, activePinSet ? activePinSet[0] : null));
+  flyW.addEventListener("click", () => toggleLock([1,2,3], 1));
+  wiresLayer.appendChild(flyW);
+  wiresLayer.appendChild(svgEl("circle", { cx: gndJx, cy: gndJy, r: 4.5, fill: "#9ea7b3" }));
+  wiresLayer.appendChild(svgEl("text", { x: 455, y: 217, fill: "#9ea7b3", "font-size": 11, "font-weight": 600 }, "GND flying lead (Pins 1+2+3)"));
+
+  // Signal and +5V wires to Side 1, plus danger stubs
+  PINS.forEach((p, idx) => {
+    const py = dbStartY + idx * dbStep;
+    if (p.cat === "gnd") return;
+    if (p.cat === "danger") {
+      const stubX = dbX + 70;
+      const stub = svgEl("path", { d: `M ${dbX} ${py} L ${stubX} ${py}`, fill: "none", stroke: "#f85149", "stroke-width": 2.5, "stroke-dasharray": "4,3", class: "wire-path", "data-dbpins": String(p.db) });
+      stub.addEventListener("mouseenter", () => applyHighlight([p.db], p.db));
+      stub.addEventListener("mouseleave", () => applyHighlight(activePinSet, activePinSet ? activePinSet[0] : null));
+      stub.addEventListener("click", () => toggleLock([p.db], p.db));
+      wiresLayer.appendChild(stub);
+      wiresLayer.appendChild(svgEl("text", { x: stubX + 8, y: py + 4, fill: "#f85149", "font-size": 11, "font-weight": 700 }, `X CUT / INSULATE (${p.mac})`));
+      return;
+    }
+    const targetKey = p.s3 === "+5V" ? "+5V" : p.s3.replace("GPIO ", "");
+    const dst = side1Coords[targetKey];
+    const spread = 430 + ((idx % 6) * 26);
+    const d = `M ${dbX} ${py} C ${spread} ${py}, ${dst.x - (spread - 330)} ${dst.y}, ${dst.x} ${dst.y}`;
+    const wp = svgEl("path", { d, fill: "none", stroke: p.color, "stroke-width": 2.4, opacity: 0.88, class: "wire-path", "data-dbpins": String(p.db) });
+    wp.addEventListener("mouseenter", () => applyHighlight([p.db], p.db));
+    wp.addEventListener("mouseleave", () => applyHighlight(activePinSet, activePinSet ? activePinSet[0] : null));
+    wp.addEventListener("click", () => toggleLock([p.db], p.db));
+    wiresLayer.appendChild(wp);
+  });
+
+  // Draw DB-19 left column rows
+  PINS.forEach((p, idx) => {
+    const py = dbStartY + idx * dbStep;
+    const pg = svgEl("g", { class: "pin-group", "data-dbpins": String(p.db) });
+    pg.appendChild(svgEl("rect", { x: 18, y: py - 13, width: 257, height: 26, rx: 5, fill: p.cat === "danger" ? "#261417" : "#171c23", stroke: "#2c3440" }));
+    pg.appendChild(svgEl("circle", { cx: 34, cy: py, r: 10, fill: "#0d1117", stroke: p.color, "stroke-width": 2 }));
+    pg.appendChild(svgEl("text", { x: 34, y: py + 4, "text-anchor": "middle", fill: "#e6edf3", "font-size": 10.5, "font-weight": 700, "font-family": "ui-monospace,Consolas,monospace" }, String(p.db)));
+    const label = (p.mac === p.iigs) ? p.mac : `${p.mac} / ${p.iigs}`;
+    pg.appendChild(svgEl("text", { x: 52, y: py + 4, fill: p.color, "font-size": 11.2, "font-weight": 600, "font-family": "ui-monospace,Consolas,monospace" }, label));
+    pg.appendChild(svgEl("circle", { cx: dbX, cy: py, r: 4.5, fill: p.color }));
+    pg.addEventListener("mouseenter", () => applyHighlight([p.db], p.db));
+    pg.addEventListener("mouseleave", () => applyHighlight(activePinSet, activePinSet ? activePinSet[0] : null));
+    pg.addEventListener("click", () => toggleLock([p.db], p.db));
+    svg.appendChild(pg);
+  });
+
+  // Draw S3 Side 1 and Side 2 header pins
+  const drawHeaderCol = (pins, hx, isSide1) => {
+    pins.forEach((pin, idx) => {
+      const hy = pcbStartY + idx * pcbStep;
+      const col = CAT_COLORS[pin.cat];
+      const pg = svgEl("g", { class: "pin-group", "data-dbpins": pin.dbPins.join(",") });
+      const boxW = isSide1 ? 105 : 155;
+      const boxX = isSide1 ? (hx + 10) : (hx + 12);
+      pg.appendChild(svgEl("circle", { cx: hx, cy: hy, r: 6.5, fill: "#0d1117", stroke: col, "stroke-width": 2.2 }));
+      pg.appendChild(svgEl("text", { x: hx + (isSide1 ? 14 : -14), y: hy + 4, "text-anchor": isSide1 ? "start" : "end", fill: pin.dbPins.length ? "#e6edf3" : "#8b949e", "font-size": 11.5, "font-weight": 700, "font-family": "ui-monospace,Consolas,monospace" }, pin.label));
+      const tagText = isSide1 ? (pin.dbPins.length ? `<- DB19 #${pin.dbPins[0]}` : pin.note.split(" - ")[0]) : pin.note;
+      pg.appendChild(svgEl("text", { x: isSide1 ? (hx + 48) : (hx + 14), y: hy + 4, "text-anchor": "start", fill: pin.dbPins.length ? col : "#6e7681", "font-size": 10.2 }, tagText));
+      if (pin.dbPins.length) {
+        pg.addEventListener("mouseenter", () => applyHighlight(pin.dbPins, pin.dbPins[0]));
+        pg.addEventListener("mouseleave", () => applyHighlight(activePinSet, activePinSet ? activePinSet[0] : null));
+        pg.addEventListener("click", () => toggleLock(pin.dbPins, pin.dbPins[0]));
+      }
+      svg.appendChild(pg);
+    });
+  };
+
+  drawHeaderCol(S3_SIDE1, s1X, true);
+  drawHeaderCol(S3_SIDE2, s2X, false);
+}
+
+function setDetail(db) {
+  const box = document.getElementById("sel-detail");
+  if (!db) {
+    box.textContent = "Hover or click any DB-19 pin, S3 CAM header pin, or wire to trace the connection.";
+    return;
+  }
+  const p = pinByDb[db];
+  box.innerHTML = `<strong>DB-19 Pin ${p.db}</strong> -&gt; <span class="mono">${p.s3}</span> (${p.side}${p.pos ? " pin " + p.pos : ""}) | Mac: <span class="mono">${p.mac}</span> | IIgs/IIc+: <span class="mono">${p.iigs}</span> | IIc: <span class="mono">${p.iic}</span> | II+/IIe: <span class="mono">${p.iie}</span> | ${p.notes}`;
+}
+
+function applyHighlight(dbPins, primaryDb) {
+  const allGroups = document.querySelectorAll(".pin-group, .wire-path");
+  const allRows = document.querySelectorAll("#pin-table tr");
+  if (!dbPins || dbPins.length === 0) {
+    allGroups.forEach(el => {
+      el.classList.remove("dimmed", "highlighted-wire");
+    });
+    allRows.forEach(r => r.classList.remove("row-hl"));
+    setDetail(null);
+    return;
+  }
+  const wanted = new Set(dbPins.map(String));
+  allGroups.forEach(el => {
+    const raw = el.getAttribute("data-dbpins") || "";
+    const parts = raw ? raw.split(",") : [];
+    const hit = parts.some(x => wanted.has(x));
+    el.classList.toggle("dimmed", !hit);
+    if (el.classList.contains("wire-path")) {
+      el.classList.toggle("highlighted-wire", hit);
+    }
+  });
+  allRows.forEach(r => {
+    const db = r.getAttribute("data-db");
+    r.classList.toggle("row-hl", wanted.has(db));
+  });
+  setDetail(primaryDb || dbPins[0]);
+}
+
+function toggleLock(dbPins, primaryDb) {
+  if (activePinSet && activePinSet.join(",") === dbPins.join(",")) {
+    activePinSet = null;
+    applyHighlight(null, null);
+  } else {
+    activePinSet = dbPins;
+    applyHighlight(dbPins, primaryDb);
+  }
+}
+
+function buildTable() {
+  const tbody = document.getElementById("pin-table");
+  tbody.innerHTML = "";
+  const saved = JSON.parse(localStorage.getItem("esfloppy_db19_checks") || "{}");
+
+  PINS.forEach(p => {
+    if (currentFilter === "wire" && p.cat === "danger") return;
+    if (currentFilter === "danger" && p.cat !== "danger") return;
+
+    const tr = document.createElement("tr");
+    tr.setAttribute("data-db", String(p.db));
+    if (p.cat === "danger") tr.classList.add("row-danger");
+    if (saved[p.db]) tr.classList.add("row-checked");
+
+    const dirClass = { IN: "in", OUT: "out", BI: "bidir", PWR: "pwr", GND: "gnd", DANGER: "danger" }[p.dir];
+    const hdrText = p.pos ? `${p.side}, pin ${p.pos}` : "-";
+
+    tr.innerHTML = `
+      <td><input type="checkbox" ${saved[p.db] ? "checked" : ""} aria-label="Checked DB19 pin ${p.db}"></td>
+      <td class="mono"><strong>${p.db}</strong></td>
+      <td class="mono">${p.mac}</td>
+      <td class="mono">${p.iigs}</td>
+      <td class="mono">${p.iic}</td>
+      <td class="mono">${p.db === 16 ? '<span class="pill danger">' + p.iie + '</span>' : p.iie}</td>
+      <td><span class="pill ${dirClass}">${p.dir}</span></td>
+      <td class="mono">${p.def}</td>
+      <td class="mono"><strong>${p.s3}</strong></td>
+      <td class="mono">${hdrText}</td>
+      <td>${p.notes}</td>
+    `;
+
+    const cb = tr.querySelector("input");
+    cb.addEventListener("change", () => {
+      const cur = JSON.parse(localStorage.getItem("esfloppy_db19_checks") || "{}");
+      if (cb.checked) cur[p.db] = true; else delete cur[p.db];
+      localStorage.setItem("esfloppy_db19_checks", JSON.stringify(cur));
+      tr.classList.toggle("row-checked", cb.checked);
+    });
+    tr.addEventListener("mouseenter", () => applyHighlight([p.db], p.db));
+    tr.addEventListener("mouseleave", () => applyHighlight(activePinSet, activePinSet ? activePinSet[0] : null));
+    tr.addEventListener("click", e => {
+      if (e.target.tagName !== "INPUT") toggleLock([p.db], p.db);
+    });
+    tbody.appendChild(tr);
+  });
+}
+
+document.querySelectorAll("[data-filter]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("[data-filter]").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    currentFilter = btn.getAttribute("data-filter");
+    buildTable();
+  });
+});
+
+document.getElementById("clear-checks").addEventListener("click", () => {
+  localStorage.removeItem("esfloppy_db19_checks");
+  buildTable();
+});
+
+document.getElementById("reset-hl").addEventListener("click", () => {
+  activePinSet = null;
+  applyHighlight(null, null);
+});
+
+// 20-pin IDC ribbon, through Alex's DB-19 Adapter. Conductor N = IDC pin N, counted from the red stripe.
+// src: "apple" = Apple IIc External Disk note page 1 and FlashFloppy wiki agree.
+// "inferred" = deduced, not on a document. "danger" = 12V rail, cut and insulate.
+const IDC = [
+  { idc: 1,  db: "1",  mac: "GND",      iigs: "GND",            cat: "gnd",    s3: "GND",     pos: "Side 2, pin 1",  src: "apple",    notes: "To the GND flying lead only if it rings to DB-19 1, 2 or 3." },
+  { idc: 2,  db: "11", mac: "PH0 / CA0", iigs: "PH0 / REQ",     cat: "in",     s3: "GPIO 12", pos: "Side 1, pin 4",  src: "apple",    notes: "" },
+  { idc: 3,  db: "2",  mac: "GND",      iigs: "GND",            cat: "gnd",    s3: "GND",     pos: "Side 2, pin 1",  src: "apple",    notes: "Same check as conductor 1." },
+  { idc: 4,  db: "12", mac: "PH1 / CA1", iigs: "PH1",           cat: "in",     s3: "GPIO 11", pos: "Side 1, pin 5",  src: "apple",    notes: "" },
+  { idc: 5,  db: "9",  mac: "NC",       iigs: "/ENABLE2",       cat: "in",     s3: "GPIO 14", pos: "Side 1, pin 2",  src: "measured", notes: "NOT GND. On Alex's Dual Disk II Adapter, DRIVE 2 header pin 14 rings to TO ESFLOPPY pin 5. On the DB-19 adapter, confirm DB-19 pin 9 rings to conductor 5." },
+  { idc: 6,  db: "13", mac: "PH2 / CA2", iigs: "PH2",           cat: "in",     s3: "GPIO 10", pos: "Side 1, pin 6",  src: "apple",    notes: "" },
+  { idc: 7,  db: "4",  mac: "GND",      iigs: "/EN3.5",         cat: "in",     s3: "GPIO 17", pos: "Side 1, pin 12", src: "inferred", notes: "Apple maps DB-19 4 to IDC 7. Alex's firmware routes /EN3.5 on a normally GND IDC pin. Never tie to GND." },
+  { idc: 8,  db: "14", mac: "PH3 / LSTRB", iigs: "PH3",         cat: "in",     s3: "GPIO 9",  pos: "Side 1, pin 7",  src: "apple",    notes: "" },
+  { idc: 9,  db: "5",  mac: "-12V",     iigs: "-12V",           cat: "danger", s3: "CUT",     pos: "-",              src: "danger",   notes: "Apple maps -12V here. Cut and insulate." },
+  { idc: 10, db: "15", mac: "/WRREQ",   iigs: "/WRREQ",         cat: "in",     s3: "GPIO 7",  pos: "Side 1, pin 15", src: "apple",    notes: "" },
+  { idc: 11, db: "6",  mac: "+5V",      iigs: "+5V",            cat: "pwr",    s3: "+5V",     pos: "Side 1, pin 1",  src: "apple",    notes: "Host +5V and bulk cap (+). Never with USB plugged in." },
+  { idc: 12, db: "16", mac: "HDSEL",    iigs: "HDSEL",          cat: "in",     s3: "GPIO 8",  pos: "Side 1, pin 10", src: "apple",    notes: "WARNING: on Apple II+/IIe (UniDisk) DB-19 ports and Disk II card headers this is the +5V rail, straight into GPIO 8. HDSEL on Mac and IIgs, NC on IIc." },
+  { idc: 13, db: "7",  mac: "+12V",     iigs: "+12V",           cat: "danger", s3: "CUT",     pos: "-",              src: "danger",   notes: "Cut and insulate." },
+  { idc: 14, db: "17", mac: "/ENBL",    iigs: "/ENABLE1",       cat: "in",     s3: "GPIO 13", pos: "Side 1, pin 3",  src: "apple",    notes: "" },
+  { idc: 15, db: "8",  mac: "+12V",     iigs: "+12V",           cat: "danger", s3: "CUT",     pos: "-",              src: "danger",   notes: "Cut and insulate." },
+  { idc: 16, db: "18", mac: "RDDATA",   iigs: "RDDATA",         cat: "out",    s3: "GPIO 4",  pos: "Side 1, pin 18", src: "apple",    notes: "" },
+  { idc: 17, db: "-",  mac: "+12V (card)", iigs: "+12V (card)", cat: "danger", s3: "CUT",     pos: "-",              src: "danger",   notes: "No DB-19 pin in Apple's map, +12V on a Disk II card. Cut and insulate." },
+  { idc: 18, db: "19", mac: "WRDATA",   iigs: "WRDATA",         cat: "in",     s3: "GPIO 5",  pos: "Side 1, pin 17", src: "apple",    notes: "" },
+  { idc: 19, db: "-",  mac: "+12V (card)", iigs: "+12V (card)", cat: "danger", s3: "CUT",     pos: "-",              src: "danger",   notes: "Same as conductor 17." },
+  { idc: 20, db: "10", mac: "PWM",      iigs: "WRPROT / ACK",   cat: "bidir",  s3: "GPIO 6",  pos: "Side 1, pin 16", src: "apple",    notes: "" }
+];
+
+const SRC_LABEL = { apple: "Apple + FlashFloppy", inferred: "Inferred", danger: "Apple (12V)", measured: "Measured" };
+const SRC_PILL = { apple: "out", inferred: "bidir", danger: "danger", measured: "in" };
+
+function buildIdcDiagram() {
+  const svg = document.getElementById("idc-diagram");
+  svg.innerHTML = "";
+
+  // Socket face: odd pins in one row, even pins in the other, pin 1 at the stripe end
+  svg.appendChild(svgEl("text", { x: 30, y: 30, fill: "#e6edf3", "font-size": 14, "font-weight": 700 }, "IDC-20 pin numbering"));
+  svg.appendChild(svgEl("text", { x: 30, y: 48, fill: "#8b949e", "font-size": 11.5 }, "Pin 1 is the red stripe end. Pin 2 sits beside pin 1 in the other row."));
+  svg.appendChild(svgEl("rect", { x: 30, y: 62, width: 450, height: 92, rx: 6, fill: "#222933", stroke: "#8b949e", "stroke-width": 2 }));
+  svg.appendChild(svgEl("polygon", { points: "36,68 50,68 36,82", fill: "#f85149" }));
+  IDC.forEach(r => {
+    const col = (r.idc - 1) >> 1;
+    const cx = 62 + col * 43;
+    const cy = (r.idc % 2) ? 88 : 128;
+    const color = CAT_COLORS[r.cat];
+    svg.appendChild(svgEl("rect", { x: cx - 15, y: cy - 15, width: 30, height: 30, rx: 4, fill: "#161b22", stroke: color, "stroke-width": 2.4 }));
+    svg.appendChild(svgEl("text", { x: cx, y: cy + 4, "text-anchor": "middle", fill: "#e6edf3", "font-size": 11.5, "font-weight": 700, "font-family": "ui-monospace,Consolas,monospace" }, String(r.idc)));
+  });
+
+  // Ribbon fan-out
+  const y0 = 196, step = 20, rx0 = 160, rx1 = 470;
+  svg.appendChild(svgEl("text", { x: 30, y: 184, fill: "#e6edf3", "font-size": 14, "font-weight": 700 }, "Ribbon, cut end"));
+  svg.appendChild(svgEl("rect", { x: rx0, y: y0 - 9, width: rx1 - rx0, height: 20 * step - 2, fill: "#3a3f47", stroke: "#2c3440" }));
+  svg.appendChild(svgEl("text", { x: rx0 + 10, y: y0 - 16, fill: "#f85149", "font-size": 11, "font-weight": 700 }, "RED STRIPE"));
+  IDC.forEach((r, i) => {
+    const y = y0 + i * step;
+    const color = CAT_COLORS[r.cat];
+    svg.appendChild(svgEl("line", { x1: rx0, y1: y, x2: rx1, y2: y, stroke: r.idc === 1 ? "#f85149" : "#9aa1aa", "stroke-width": r.idc === 1 ? 6 : 4 }));
+    svg.appendChild(svgEl("text", { x: rx0 - 12, y: y + 4, "text-anchor": "end", fill: "#e6edf3", "font-size": 11.5, "font-weight": 700, "font-family": "ui-monospace,Consolas,monospace" }, `Conductor ${r.idc}`));
+    if (r.cat === "danger") {
+      svg.appendChild(svgEl("line", { x1: rx1, y1: y, x2: rx1 + 40, y2: y, stroke: color, "stroke-width": 2.5, "stroke-dasharray": "4,3" }));
+      svg.appendChild(svgEl("text", { x: rx1 + 50, y: y + 4, fill: color, "font-size": 11, "font-weight": 700 }, `X CUT / INSULATE (${r.mac})`));
+      return;
+    }
+    svg.appendChild(svgEl("line", { x1: rx1, y1: y, x2: rx1 + 40, y2: y, stroke: color, "stroke-width": 2.5 }));
+    const sig = r.mac === r.iigs ? r.mac : `${r.mac} / ${r.iigs}`;
+    const tag = r.src === "inferred" ? "  (inferred, ring out)" : r.src === "measured" ? "  (measured, NOT GND)" : (r.cat === "gnd" ? "  (ring out first)" : "");
+    svg.appendChild(svgEl("text", { x: rx1 + 50, y: y + 4, fill: color, "font-size": 11, "font-weight": 600, "font-family": "ui-monospace,Consolas,monospace" }, `${sig} -> ${r.s3} (${r.pos})${tag}`));
+  });
+
+  // Rule box on the right
+  const bx = 960;
+  svg.appendChild(svgEl("rect", { x: bx, y: 62, width: 330, height: 290, rx: 6, fill: "#171c23", stroke: "#2c3440" }));
+  const lines = [
+    ["Wiring rules", "#e6edf3", 700],
+    ["1. Ring out first, S3 disconnected.", "#e6edf3", 400],
+    ["2. GND conductors 1, 3 join into", "#9ea7b3", 400],
+    ["   the one Side 2 GND flying lead.", "#9ea7b3", 400],
+    ["3. Conductor 7 goes to GPIO 17,", "#58a6ff", 400],
+    ["   never to GND.", "#58a6ff", 400],
+    ["4. Conductors 9, 13, 15, 17, 19:", "#f85149", 700],
+    ["   cut back and insulate.", "#f85149", 400],
+    ["5. Conductor 11 is +5V. No USB", "#f0883e", 400],
+    ["   while the ribbon is plugged in.", "#f0883e", 400],
+    ["6. Conductor 5 is /ENABLE2 -> GPIO 14,", "#a371f7", 700],
+    ["   never to GND (measured).", "#a371f7", 400],
+    ["7. Conductor 12 is the +5V rail on", "#f85149", 700],
+    ["   II+/IIe (UniDisk) ports -> GPIO 8.", "#f85149", 400]
+  ];
+  lines.forEach((l, i) => {
+    svg.appendChild(svgEl("text", { x: bx + 16, y: 88 + i * 18.5, fill: l[1], "font-size": i === 0 ? 13 : 11.5, "font-weight": l[2], "xml:space": "preserve" }, l[0]));
+  });
+}
+
+// S3 CAM harness for the ribbon, bottom view (solder side), same board drawing as the DB-19 harness.
+// +5V top left, GND top right, 3V3 bottom left, TX bottom right.
+let idcLock = null;
+
+function idcHighlight(list) {
+  const els = document.querySelectorAll("#idc-bottom [data-idc]");
+  const box = document.getElementById("idc-sel-detail");
+  if (!list || !list.length) {
+    els.forEach(el => el.classList.remove("dimmed", "highlighted-wire"));
+    box.textContent = "Hover or click a conductor, wire or header pin to trace it.";
+    return;
+  }
+  const want = new Set(list.map(String));
+  els.forEach(el => {
+    const hit = el.getAttribute("data-idc").split(",").some(x => want.has(x));
+    el.classList.toggle("dimmed", !hit);
+    if (el.classList.contains("wire-path")) el.classList.toggle("highlighted-wire", hit);
+  });
+  box.innerHTML = list.map(n => {
+    const r = IDC.find(x => x.idc === Number(n));
+    const sig = r.mac === r.iigs ? r.mac : `${r.mac} / ${r.iigs}`;
+    return `<strong>Conductor ${r.idc}</strong> (DB-19 ${r.db}, <span class="mono">${sig}</span>) -&gt; <span class="mono">${r.s3}</span> ${r.pos === "-" ? "" : "(" + r.pos + ")"}`;
+  }).join(" | ");
+}
+
+function idcHook(el, list) {
+  el.setAttribute("data-idc", list.join(","));
+  el.addEventListener("mouseenter", () => idcHighlight(list));
+  el.addEventListener("mouseleave", () => idcHighlight(idcLock));
+  el.addEventListener("click", () => {
+    idcLock = (idcLock && idcLock.join(",") === list.join(",")) ? null : list;
+    idcHighlight(idcLock);
+  });
+}
+
+function buildIdcBottom() {
+  const svg = document.getElementById("idc-bottom");
+  svg.innerHTML = "";
+  // Same geometry as the DB-19 harness above.
+  // The connector face row is dropped, so y runs 150 higher than in that drawing.
+  const s1X = 640, s2X = 1040;
+  const pinY0 = 190, pinStep = 34;
+  const ribX = 275, ribY0 = 190, ribStep = 34;
+  const pcbTopY = 88, pcbBotY = pinY0 + 19 * pinStep + 40;
+
+  // Which conductors land on each S3 header label
+  const byLabel = {};
+  IDC.forEach(r => {
+    if (r.cat === "danger") return;
+    const key = r.s3.replace("GPIO ", "");
+    (byLabel[key] = byLabel[key] || []).push(r.idc);
+  });
+
+  // Titles
+  svg.appendChild(svgEl("text", { x: 25, y: 22, fill: "#e6edf3", "font-size": 14, "font-weight": 700 }, "20-Pin Ribbon Conductors (1 - 20)"));
+  svg.appendChild(svgEl("text", { x: 25, y: 40, fill: "#8b949e", "font-size": 11.5 }, "Count from the red stripe: conductor 1 = IDC pin 1"));
+  svg.appendChild(svgEl("text", { x: 840, y: 22, "text-anchor": "middle", fill: "#e6edf3", "font-size": 14, "font-weight": 700 }, "ESP32-S3 WROOM CAM (BOTTOM View, Solder Side)"));
+  svg.appendChild(svgEl("text", { x: 840, y: 40, "text-anchor": "middle", fill: "#8b949e", "font-size": 11.5 }, "+5V top left, GND top right, 3V3 bottom left, TX bottom right"));
+
+  // Board
+  svg.appendChild(svgEl("rect", { x: s1X - 18, y: pcbTopY, width: (s2X - s1X) + 36, height: pcbBotY - pcbTopY, rx: 10, fill: "#131820", stroke: "#38414e", "stroke-width": 2 }));
+
+  // USB ports at the +5V / GND end of the board
+  svg.appendChild(svgEl("rect", { x: 725, y: pcbTopY + 8, width: 95, height: 30, rx: 4, fill: "#1f1416", stroke: "#f85149" }));
+  svg.appendChild(svgEl("text", { x: 772, y: pcbTopY + 27, "text-anchor": "middle", fill: "#f85149", "font-size": 10.5, "font-weight": 700 }, "USB UART"));
+  svg.appendChild(svgEl("rect", { x: 860, y: pcbTopY + 8, width: 95, height: 30, rx: 4, fill: "#1f1416", stroke: "#f85149" }));
+  svg.appendChild(svgEl("text", { x: 907, y: pcbTopY + 27, "text-anchor": "middle", fill: "#f85149", "font-size": 10.5, "font-weight": 700 }, "USB OTG"));
+
+  // Bulk capacitor (+5V on Side 1, GND on Side 2)
+  const capY = 138;
+  svg.appendChild(svgEl("path", { d: `M ${s1X} ${pinY0} L ${s1X} ${capY + 16} L 745 ${capY + 16}`, fill: "none", stroke: "#f0883e", "stroke-width": 2, "stroke-dasharray": "4,3" }));
+  svg.appendChild(svgEl("path", { d: `M ${s2X} ${pinY0} L ${s2X} ${capY + 16} L 935 ${capY + 16}`, fill: "none", stroke: "#9ea7b3", "stroke-width": 2, "stroke-dasharray": "4,3" }));
+  svg.appendChild(svgEl("rect", { x: 745, y: capY, width: 190, height: 32, rx: 5, fill: "#231b14", stroke: "#f0883e", "stroke-width": 1.5 }));
+  svg.appendChild(svgEl("text", { x: 840, y: capY + 13, "text-anchor": "middle", fill: "#f0883e", "font-size": 11, "font-weight": 700 }, "470-1000 uF Bulk Cap"));
+  svg.appendChild(svgEl("text", { x: 840, y: capY + 26, "text-anchor": "middle", fill: "#e6edf3", "font-size": 10 }, "+ side to +5V | - side to GND"));
+
+  svg.appendChild(svgEl("text", { x: 840, y: 400, "text-anchor": "middle", fill: "#8b949e", "font-size": 11 }, "Side 1 = Ribbon +5V & Signals"));
+  svg.appendChild(svgEl("text", { x: 840, y: 418, "text-anchor": "middle", fill: "#8b949e", "font-size": 11 }, "Side 2 = GND Flying Lead Only"));
+  svg.appendChild(svgEl("text", { x: 840, y: pcbBotY + 20, "text-anchor": "middle", fill: "#f85149", "font-size": 11.5, "font-weight": 700 }, "NO USB WHILE RIBBON +5V CONNECTED"));
+
+  const wires = svgEl("g");
+  svg.appendChild(wires);
+
+  // GND: conductors 1 and 3 merge, then one flying lead over the top to Side 2 GND
+  const gndJx = 355, gndJy = ribY0 + ribStep;
+  [1, 3].forEach(n => {
+    const y = ribY0 + (n - 1) * ribStep;
+    const w = svgEl("path", { d: `M ${ribX} ${y} C ${ribX + 40} ${y}, ${gndJx - 35} ${gndJy}, ${gndJx} ${gndJy}`, fill: "none", stroke: "#9ea7b3", "stroke-width": 2.4, class: "wire-path" });
+    idcHook(w, [n]);
+    wires.appendChild(w);
+  });
+  const fly = svgEl("path", { d: `M ${gndJx} ${gndJy} C 430 ${gndJy}, 445 74, 595 74 L 1005 74 C 1030 74, ${s2X} 95, ${s2X} ${pinY0}`, fill: "none", stroke: "#9ea7b3", "stroke-width": 2.8, "stroke-dasharray": "7,4", class: "wire-path" });
+  idcHook(fly, [1, 3]);
+  wires.appendChild(fly);
+  wires.appendChild(svgEl("circle", { cx: gndJx, cy: gndJy, r: 4.5, fill: "#9ea7b3" }));
+  wires.appendChild(svgEl("text", { x: 455, y: 67, fill: "#9ea7b3", "font-size": 11, "font-weight": 600 }, "GND flying lead (Conductors 1+3 -> Side 2 GND)"));
+
+  // Signal and +5V wires to Side 1, cut stubs on the 12V conductors
+  const s1Y = {};
+  S3_SIDE1.forEach((p, i) => { s1Y[p.label] = pinY0 + i * pinStep; });
+  IDC.forEach((r, i) => {
+    const y = ribY0 + i * ribStep;
+    if (r.cat === "gnd") return;
+    if (r.cat === "danger") {
+      const stub = svgEl("path", { d: `M ${ribX} ${y} L ${ribX + 70} ${y}`, fill: "none", stroke: "#f85149", "stroke-width": 2.5, "stroke-dasharray": "4,3", class: "wire-path" });
+      idcHook(stub, [r.idc]);
+      wires.appendChild(stub);
+      wires.appendChild(svgEl("text", { x: ribX + 78, y: y + 4, fill: "#f85149", "font-size": 11, "font-weight": 700 }, `X CUT / INSULATE (${r.mac})`));
+      return;
+    }
+    const py = s1Y[r.s3.replace("GPIO ", "")];
+    const spread = 430 + ((i % 6) * 26);
+    const w = svgEl("path", { d: `M ${ribX} ${y} C ${spread} ${y}, ${s1X - (spread - 330)} ${py}, ${s1X} ${py}`, fill: "none", stroke: CAT_COLORS[r.cat], "stroke-width": 2.4, opacity: 0.88, class: "wire-path" });
+    idcHook(w, [r.idc]);
+    wires.appendChild(w);
+  });
+
+  // Ribbon conductor boxes (same as the DB-19 cable pin boxes)
+  IDC.forEach((r, i) => {
+    const y = ribY0 + i * ribStep;
+    const col = CAT_COLORS[r.cat];
+    const g = svgEl("g", { class: "pin-group" });
+    g.appendChild(svgEl("rect", { x: 18, y: y - 13, width: 257, height: 26, rx: 5, fill: r.cat === "danger" ? "#261417" : "#171c23", stroke: r.idc === 1 ? "#f85149" : "#2c3440", "stroke-width": r.idc === 1 ? 2.5 : 1 }));
+    g.appendChild(svgEl("circle", { cx: 34, cy: y, r: 10, fill: "#0d1117", stroke: col, "stroke-width": 2 }));
+    g.appendChild(svgEl("text", { x: 34, y: y + 4, "text-anchor": "middle", fill: "#e6edf3", "font-size": 10.5, "font-weight": 700, "font-family": "ui-monospace,Consolas,monospace" }, String(r.idc)));
+    const sig = r.mac === r.iigs ? r.mac : `${r.mac} / ${r.iigs}`;
+    g.appendChild(svgEl("text", { x: 52, y: y + 4, fill: col, "font-size": 11.2, "font-weight": 600, "font-family": "ui-monospace,Consolas,monospace" }, sig + (r.idc === 1 ? " (RED STRIPE)" : "")));
+    g.appendChild(svgEl("circle", { cx: ribX, cy: y, r: 4.5, fill: col }));
+    idcHook(g, [r.idc]);
+    svg.appendChild(g);
+  });
+
+  // Header pins, labeled as in the DB-19 harness
+  const drawCol = (pins, hx, isSide1) => {
+    pins.forEach((p, i) => {
+      const hy = pinY0 + i * pinStep;
+      const conds = byLabel[p.label] || [];
+      const col = CAT_COLORS[p.cat];
+      const g = svgEl("g", { class: "pin-group" });
+      g.appendChild(svgEl("circle", { cx: hx, cy: hy, r: 6.5, fill: "#0d1117", stroke: col, "stroke-width": 2.2 }));
+      g.appendChild(svgEl("text", { x: hx + (isSide1 ? 14 : -14), y: hy + 4, "text-anchor": isSide1 ? "start" : "end", fill: conds.length ? "#e6edf3" : "#8b949e", "font-size": 11.5, "font-weight": 700, "font-family": "ui-monospace,Consolas,monospace" }, p.label));
+      let tag;
+      if (isSide1) tag = conds.length ? `<- Ribbon #${conds[0]}` : p.note.split(" - ")[0];
+      else tag = conds.length ? `Flying lead <- Ribbon #${conds.join(", #")} + cap (-)` : p.note;
+      g.appendChild(svgEl("text", { x: isSide1 ? (hx + 48) : (hx + 14), y: hy + 4, "text-anchor": "start", fill: conds.length ? col : "#6e7681", "font-size": 10.2 }, tag));
+      if (conds.length) idcHook(g, conds);
+      svg.appendChild(g);
+    });
+  };
+  drawCol(S3_SIDE1, s1X, true);
+  drawCol(S3_SIDE2, s2X, false);
+}
+
+function buildIdcTable() {
+  const tbody = document.getElementById("idc-table");
+  tbody.innerHTML = "";
+  const saved = JSON.parse(localStorage.getItem("esfloppy_idc20_checks") || "{}");
+  IDC.forEach(r => {
+    const tr = document.createElement("tr");
+    if (r.cat === "danger") tr.classList.add("row-danger");
+    if (saved[r.idc]) tr.classList.add("row-checked");
+    tr.innerHTML = `
+      <td><input type="checkbox" ${saved[r.idc] ? "checked" : ""} aria-label="Rung out conductor ${r.idc}"></td>
+      <td class="mono"><strong>${r.idc}</strong>${r.idc === 1 ? " (stripe)" : ""}</td>
+      <td class="mono">${r.db}</td>
+      <td class="mono">${r.mac}</td>
+      <td class="mono">${r.iigs}</td>
+      <td class="mono"><strong>${r.s3}</strong></td>
+      <td class="mono">${r.pos}</td>
+      <td><span class="pill ${SRC_PILL[r.src]}">${SRC_LABEL[r.src]}</span></td>
+      <td>${r.notes}</td>
+    `;
+    const cb = tr.querySelector("input");
+    cb.addEventListener("change", () => {
+      const cur = JSON.parse(localStorage.getItem("esfloppy_idc20_checks") || "{}");
+      if (cb.checked) cur[r.idc] = true; else delete cur[r.idc];
+      localStorage.setItem("esfloppy_idc20_checks", JSON.stringify(cur));
+      tr.classList.toggle("row-checked", cb.checked);
+    });
+    tbody.appendChild(tr);
+  });
+}
+
+document.getElementById("clear-idc-checks").addEventListener("click", () => {
+  localStorage.removeItem("esfloppy_idc20_checks");
+  buildIdcTable();
+});
+
+buildDiagram();
+buildTable();
+buildIdcDiagram();
+buildIdcBottom();
+buildIdcTable();
+</script>
+</body>
+</html>
