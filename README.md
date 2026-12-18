@@ -40,7 +40,7 @@ In Apple IIgs Unified mode the slot 5 chain holds the two 3.5" drives first, the
 ## Hardware
 
 - Board: ESP32-S3 N16R8 CAM development board (16 MB flash, 8 MB PSRAM).
-- Solder it to a DB-19 cable, or to a 20-pin IDC ribbon that plugs into Alex's DB-19 Adapter. `db19_wiring.html` has both harnesses. Open it in a browser.
+- Solder it to a DB-19 cable, or to a 20-pin IDC ribbon that plugs into Alex's DB-19 Adapter. The [wiring diagram](https://fletto2.github.io/ESFloppy_S3CAM/db19_wiring.html) has both harnesses (`db19_wiring.html` in this repo).
 - Unplug the camera ribbon first and leave it out. The drive signals use the camera pins.
 
 BEWARE: never plug in USB while the DB-19 +5V is connected. USB power and the host's +5V are wired straight together. For bench work on USB, unplug the whole harness from the host.
